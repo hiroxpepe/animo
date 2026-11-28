@@ -66,10 +66,10 @@ tracked there (its own TASK-015). PHASE-04 above sets out why: what was
 first thought a small adapter is now a build of its own, the HOW
 layer.
 
-**What `animo` still owes this phase is the personas themselves** —
+**What `animo` owed this phase was the personas themselves** —
 the kind/persona pair for `stemic`'s own two characters, worked out in
-full in `docs/persona_design_spec.md` §6 and not yet written as a real
-`animo.json` file. See `TASKLIST.md` TASK-013.
+full in `docs/persona_design_spec.md` §6. They are now written as a real
+file, `examples/poc_pair.json`, with 9 tests (TASK-013, done 2026-08-22).
 
 ### PHASE-XX
 
