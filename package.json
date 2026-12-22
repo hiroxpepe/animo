@@ -3,7 +3,7 @@
   "version": "0.1.5",
   "displayName": "Animo",
   "description": "Maslow-driven Utility AI engine for Unity (G+B+A stack: Germio + Briko + Animo).",
-  "unity": "2022.3",
+  "unity": "6000.0",
   "author": {
     "name": "STUDIO MeowToon",
     "url": "https://github.com/hiroxpepe"

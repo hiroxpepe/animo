@@ -88,7 +88,7 @@ flowchart LR
 | GitHub (current)      | `github.com/hiroxpepe/animo` |
 | GitHub (future)       | `github.com/meowtoon/animo`  |
 | License               | MIT                          |
-| Minimum Unity version | 2022.3                       |
+| Minimum Unity version | 6000.0                       |
 
 ---
 
@@ -2616,7 +2616,7 @@ animo/
   "version": "0.1.4",
   "displayName": "Animo",
   "description": "Maslow-driven Utility AI engine for game agents. JSON-defined personas, Kind cascading inheritance, dynamic suppression, and Germio Bus integration. Part of the G+B+A stack.",
-  "unity": "2022.3",
+  "unity": "6000.0",
   "author": {
     "name": "STUDIO MeowToon",
     "url": "https://github.com/hiroxpepe/animo"
