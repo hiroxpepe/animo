@@ -60,7 +60,8 @@ and this project keeps to [Semantic Versioning](https://semver.org/spec/v2.0.0.h
 ### Papers
 
 + `docs/animo_spec_v0.1.5_EN.md` / `_JP.md` — 151 Q-S spec changes.
-+ `docs/decisions/v0.1.5_ambiguity_resolution.md` — full decision log.
++ `docs/decisions/v0.1.5_ambiguity_resolution.md` — full decision log (taken out on
+  2026-12-23; read it in `git`, at commit `c9951b1`).
 + `docs/test_plan_v0.1.5.md` — the reasons for the test design.
 + `docs/benchmarks_v0.3.0.md` — what in the design makes Zero-GC hold, and how it is
   measured.

@@ -23,8 +23,21 @@ State on 2026-11-07, checked against the code.
 
 ## Next move
 
-There are 14 open tasks, all in `PHASE-XX` (see `TASKLIST.md`; it sets no order): the docs into Basic English (`TASK-001` and `TASK-022` to `TASK-024`, one part to a task), the personas (`TASK-002`, `019`,
+There are 10 open tasks, all in `PHASE-XX` (see `TASKLIST.md`; it sets no order): the personas (`TASK-002`, `019`,
 `020`, `021`), the restore of an Engine from a Snapshot (`TASK-014` to `017`, one group; `TASK-014` and `TASK-015` wait for the word of the master, see the notes), and a MockBus and a long soak test (`TASK-003`, `012`).
+
+## The old record of choices
+
+The answers to the open questions (`Q1` to `Q17`, and `Q-S1` to
+`Q-S151`) were in `docs/decisions/v0.1.5_ambiguity_resolution.md`. It
+was taken out on 2026-12-23, after its rules were checked against
+`docs/animo_spec.md` and the code. **The spec is the one place for a
+rule.** The code and the tests still name the numbers, such as `Q-S42`.
+To read the reason for one, or the ways not taken, read the record in `git`:
+
+```sh
+git show c9951b1:docs/decisions/v0.1.5_ambiguity_resolution.md
+```
 
 ## Giving a change to the master (the ask file)
 

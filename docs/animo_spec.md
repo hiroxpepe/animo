@@ -1879,7 +1879,7 @@ flowchart TB
 | **A020a** | `kind.rates` key is not in the `needs` of the Persona pointing to it                                                                                                                                                                                                                                                                                       | Warning              | —                                                    |
 | **A020b** | `kind.influences` source/target is not in `needs`                                                                                                                                                                                                                                                                                                          | Warning              | —                                                    |
 | **A020c** | `kind.actions[].need` is not in `needs`                                                                                                                                                                                                                                                                                                                    | Warning              | —                                                    |
-| **A021**  | `schema_version` must be `"1.3"` or `"1.4"`                                                                                                                                                                                                                                                                                                                | Error                | keeps v0.1.4 working with what came before           |
+| **A021**  | `schema_version` must be `"1.3"`, `"1.4"`, or `"1.5"`                                                                                                                                                                                                                                                                                                      | Error                | keeps v0.1.4 working with what came before           |
 | **A022**  | `actions[].need` is required                                                                                                                                                                                                                                                                                                                               | Error                | v0.1.1                                               |
 | **A023**  | `thresholds[].trigger_threshold > reset_threshold`                                                                                                                                                                                                                                                                                                         | Error                | v0.1.1                                               |
 | **A024**  | If an Action uses `idle`, its tier should be 5                                                                                                                                                                                                                                                                                                             | Warning              | v0.1.1                                               |
@@ -2165,8 +2165,8 @@ while the game runs.
 | `COMMITMENT_BONUS_WARN_THRESHOLD` | `30.0f` | A028 fires a Warning, past this |
 | `LOCK_DURATION_WARN_THRESHOLD` | `30.0f` | A031 fires a Warning, past this |
 | `LOCK_DURATION_MAX` | `600.0f` (10 minutes) | the hard, top limit on a Lock's own duration |
-| `SUPPORTED_SCHEMA_VERSIONS` | `{ "1.3", "1.4" }` | schema versions still taken |
-| `CURRENT_SCHEMA_VERSION` | `"1.4"` | the version now in use |
+| `SUPPORTED_SCHEMA_VERSIONS` | `{ "1.3", "1.4", "1.5" }` | schema versions still taken |
+| `CURRENT_SCHEMA_VERSION` | `"1.5"` | the version now in use |
 | `TEMPLATE_PLACEHOLDERS_ACTION` | `{ "agent_id", "behavior" }` | the marks a template, for an act, may hold |
 | `TEMPLATE_PLACEHOLDERS_THRESHOLD` | `{ "agent_id" }` | the mark a template, for a threshold, may hold |
 | `DEFAULT_ON_ACTION_CHANGE` | `"animo_{agent_id}_{behavior}"` | the default template, for a Germio binding |
@@ -2981,7 +2981,7 @@ mindmap
       A012, should the way of putting together change
       A020, dropping a doubled one
     Naming the schema's own version
-      "1.3" / "1.4", now in use
+      "1.3" / "1.4" / "1.5", now in use
       "2.0", a move, in version 2
 ```
 

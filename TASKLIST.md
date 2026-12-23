@@ -6,7 +6,6 @@ change in as a commit.
 
 <!-- format: v1 | fields: status, id, title, phase -->
 
-+ [ ] TASK-001 [PHASE-XX]: Put the first part of the old decisions paper into Basic English
 + [ ] TASK-002 [PHASE-XX]: Let a persona give a display name for a need or action
 + [ ] TASK-003 [PHASE-XX]: Add a MockBus to check a Lock-time Bus.Publish direct
 + [x] TASK-004 [PHASE-04]: Move the true engine to netstandard2.1, for real Unity use
@@ -27,17 +26,10 @@ change in as a commit.
 + [ ] TASK-019 [PHASE-XX]: Bring shiori and tanukichi up to the design spec
 + [ ] TASK-020 [PHASE-XX]: Run goblin_scout for a whole minute, and make all five show
 + [ ] TASK-021 [PHASE-XX]: Note that the first game's own plan asks for Needs the pair does not hold
-+ [ ] TASK-022 [PHASE-XX]: Put the second part of the old decisions paper into Basic English
-+ [ ] TASK-023 [PHASE-XX]: Put the third part of the old decisions paper into Basic English
-+ [ ] TASK-024 [PHASE-XX]: Put the last part of the old decisions paper into Basic English
 + [x] TASK-025 [PHASE-XX]: Put the long roadmap into Basic English
 + [x] TASK-026 [PHASE-XX]: Put the papers on the state, the changes, the measures, and the monitor into Basic English
 
 ## Detail
-
-### TASK-001
-
-Cut out of the old TASK-001 on 2026-11-14, so that each task is 8 hours or less. `docs/decisions/v0.1.5_ambiguity_resolution.md` has 914 words not allowed by the Basic English check in 6,371 lines (counted 2026-11-14); one task takes lines 1 to 1600 of it, as of 2026-11-14. The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. The word lists in the `vocabulary` folder are not changed by these tasks. **Done, once**: no line from 1 to 1600 is named by `tools/basic_english_cli.js` on that file.
 
 ### TASK-002
 
@@ -340,18 +332,6 @@ around. The two are for the first check that `stemic`, `Modio` and
 that step comes, it asks for a third persona of its own, built around
 `fear` and `frustration` from the start.** Write that down where the
 plan can see it, so no one later tries to bend the pair into it.
-
-### TASK-022
-
-Cut out of the old TASK-001 on 2026-11-14, so that each task is 8 hours or less. `docs/decisions/v0.1.5_ambiguity_resolution.md` has 914 words not allowed by the Basic English check in 6,371 lines (counted 2026-11-14); one task takes lines 1601 to 3200 of it, as of 2026-11-14. The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. The word lists in the `vocabulary` folder are not changed by these tasks. **Done, once**: no line from 1601 to 3200 is named by `tools/basic_english_cli.js` on that file.
-
-### TASK-023
-
-Cut out of the old TASK-001 on 2026-11-14, so that each task is 8 hours or less. `docs/decisions/v0.1.5_ambiguity_resolution.md` has 914 words not allowed by the Basic English check in 6,371 lines (counted 2026-11-14); one task takes lines 3201 to 4800 of it, as of 2026-11-14. The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. The word lists in the `vocabulary` folder are not changed by these tasks. **Done, once**: no line from 3201 to 4800 is named by `tools/basic_english_cli.js` on that file.
-
-### TASK-024
-
-Cut out of the old TASK-001 on 2026-11-14, so that each task is 8 hours or less. `docs/decisions/v0.1.5_ambiguity_resolution.md` has 914 words not allowed by the Basic English check in 6,371 lines (counted 2026-11-14); one task takes lines 4801 to 6371 of it, as of 2026-11-14. The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. The word lists in the `vocabulary` folder are not changed by these tasks. **Done, once**: no line from 4801 to 6371 is named by `tools/basic_english_cli.js` on that file.
 
 ### TASK-025
 

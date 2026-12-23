@@ -477,7 +477,7 @@ These have no answer in v0.1.4. They must be resolved here.
 + [ ] Japanese spec updated (v0.1.5) — if needed.
 + [ ] Schema updated.
 + [ ] Tests updated to reflect resolved decisions.
-+ [ ] Decision log committed under `docs/decisions/v0.1.5_ambiguity_resolution.md`.
++ [ ] Decision log committed under `docs/decisions/v0.1.5_ambiguity_resolution.md` (taken out on 2026-12-23; read it in `git`, at commit `c9951b1`).
 
 ### 4.8 Task 2-5 — `asmdef` and Empty Empty Methods
 

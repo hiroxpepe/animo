@@ -13,10 +13,11 @@
 Phase 2-4 closed every point left open in v0.1.4. The 17 open
 points (Q1-Q17) — `Affect` with NaN, `Live` with a negative
 `delta_time`, what `Lock` does when called twice, a promise on
-threads, and more — all now have a final answer. Each choice is
-kept in
-[`docs/decisions/v0.1.5_ambiguity_resolution.md`](docs/decisions/v0.1.5_ambiguity_resolution.md),
-the spec is put out again as `animo_spec_v0.1.5_EN.md` /
+threads, and more — all now have a final answer. Each rule is
+in the spec. The full record, with the reason for each choice, was
+`docs/decisions/v0.1.5_ambiguity_resolution.md`; it was taken out on
+2026-12-23, and is kept in `git`, at commit `c9951b1`.
+The spec is put out again as `animo_spec_v0.1.5_EN.md` /
 `animo_spec_v0.1.5_JP.md`, and the schema now takes
 `schema_version: "1.5"`, while holding `commitment.bonus` to the
 new range of `[0, 50]`.
