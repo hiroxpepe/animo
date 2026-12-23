@@ -106,6 +106,7 @@ namespace Animo.Core {
         // Kind merge (builds up the base; persona overrides come after)
 
         static void mergeKind(Persona composed, Kind kind) {
+            if (kind.needs       != null) mergeNeeds(composed: composed, source: kind.needs);
             if (kind.rates       != null) mergeRates(composed: composed, source: kind.rates);
             if (kind.suppression != null) mergeSuppression(composed: composed, source: kind.suppression);
             if (kind.influences  != null) mergeInfluences(composed: composed, source: kind.influences);

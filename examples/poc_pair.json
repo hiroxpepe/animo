@@ -57,6 +57,9 @@
       ],
       "commitment": {
         "bonus": 6
+      },
+      "binding": {
+        "on_action_change": "animo_{agent_id}_{behavior}"
       }
     },
     {
@@ -115,6 +118,9 @@
       ],
       "commitment": {
         "bonus": 12
+      },
+      "binding": {
+        "on_action_change": "animo_{agent_id}_{behavior}"
       }
     }
   ],

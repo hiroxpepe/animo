@@ -22,6 +22,19 @@ namespace Animo.Tests.EditMode.ValidatorTests {
         [Test] public void Case02_PresentBinding_Passes() {
             Root root = MinimalRoot(); root.personas[0].binding = new Binding { on_action_change = "x_{agent_id}_{behavior}" };
             ValidationResult r = Validator.Validate(root: root); AssertResult.IsClean(r);
+            Assert.That(r.HasRule(rule_id: "A016"), Is.False);
+        }
+
+        [Test] public void Case03_BindingOfAKind_IsNotMissing() {
+            Root root = MinimalRoot(); root.personas[0].binding = null; root.personas[0].kind_ids = new List<string> { "scout" };
+            root.kinds.Add(new Kind { kind_id = "scout", binding = new Binding() });
+            Assert.That(Validator.Validate(root: root).HasRule(rule_id: "A016"), Is.False);
+        }
+
+        [Test] public void Case04_NoBindingInTheKindEither_WarnsA016() {
+            Root root = MinimalRoot(); root.personas[0].binding = null; root.personas[0].kind_ids = new List<string> { "scout" };
+            root.kinds.Add(new Kind { kind_id = "scout" });
+            AssertResult.HasWarning(Validator.Validate(root: root), rule_id: "A016");
         }
     }
 }

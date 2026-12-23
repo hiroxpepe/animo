@@ -48,8 +48,6 @@ $files = Get-ChildItem -Path $repo -Recurse -File | Where-Object {
     ($_.Extension -eq ".json" -and $_.DirectoryName -match "[\\/](Fixtures|Schemas)([\\/]|$)") -or
     # JSON sample personas under examples/
     ($_.Extension -eq ".json" -and $_.DirectoryName -match "[\\/]examples([\\/]|$)") -or
-    # validate_examples.mjs: only at repo root
-    ($_.Name -eq "validate_examples.mjs" -and $_.DirectoryName -eq $repo) -or
     # validation_log.txt: only at repo root
     ($_.Name -eq "validation_log.txt" -and $_.DirectoryName -eq $repo) -or
     # csproj for the test project

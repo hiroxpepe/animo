@@ -29,6 +29,7 @@ change in as a commit.
 + [x] TASK-025 [PHASE-XX]: Put the long roadmap into Basic English
 + [x] TASK-026 [PHASE-XX]: Put the papers on the state, the changes, the measures, and the monitor into Basic English
 + [x] TASK-027 [PHASE-XX]: Build the sense of direction of a kind and a persona, for modio to read
++ [x] TASK-028 [PHASE-XX]: Hold the code, the schema, and the spec to one another by tests
 
 ## Detail
 
@@ -332,3 +333,11 @@ plan can see it, so no one later tries to bend the pair into it.
 `sense_of_direction` (0.0 to 1.0) was in `docs/animo_spec.md` from 2026-11-14 (§6.3, §7.2, §8.1, rule `A041`), and not in the code. `TASK-075` of `modio` waits for it. Done on 2026-12-23, tests first (18 of the new tests were Red before the build).
 
 What is built: `sense_of_direction` on `Kind` and `Persona` in `Scripts/Model/Data.cs`, null where it is left out; the cascade in `Scripts/Core/Composer.cs` (the last one given wins, and 0.5 where none gives it); rule `A041` in `Scripts/Core/Validator.cs`; `Schemas/animo.schema.json`; and `Engine.SenseOfDirection`, read only, set once at the start, with 0 bytes made by a read. The tests are `SenseOfDirectionCascadeTests`, `A041_SenseOfDirectionRangeTests`, and `SenseOfDirectionTests`.
+
+### TASK-028
+
+Done on 2026-12-23, tests first (31 of the new tests were Red before the change). One field of `animo.json` is written down in the code, in the schema, and in the spec, and nothing held the three to one another. So they had gone out of step, and no test saw it.
+
+**What was out of step, and is put right:** `needs` on a `Kind` was thrown away with no word (`README.md` and the schema say it may be given); `persona_name` was not in the schema, so all four examples failed it; `decay_multiplier` was not in the schema and not in the spec; rule `A016` had lost its condition, and gave its Warning for every file; `source_index` and `target_index` could be set from JSON; and the spec did not name some parts of the code.
+
+**What holds it now:** `Tests~/EditModeTests/Validator/SchemaAndCodeAgreeTests.cs`. It sets the fields of the code against the schema and against the class cards of the spec, reads each file of `examples/` and each whole sample in the spec and in `README.md` against the schema, asks that no example gives a Warning, and looks for each public part and each fixed value in the spec. `validate_examples.mjs` could not run, and was taken out.

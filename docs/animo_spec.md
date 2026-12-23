@@ -266,12 +266,14 @@ classDiagram
   }
   class Kind {
     +string kind_id
+    +Needs needs
     +Rates rates
     +Suppression suppression
     +List~Influence~ influences
     +List~Action~ actions
     +Commitment commitment
     +Binding binding
+    +Dictionary~string,NeedMeta~ needs_meta
     +float? sense_of_direction
   }
   class Persona {
@@ -296,6 +298,10 @@ classDiagram
   }
   class Rates {
     +Dictionary~string,float~ values
+  }
+  class NeedMeta {
+    +int tier
+    +float decay_multiplier
   }
   class Suppression {
     +float tier2
@@ -332,13 +338,16 @@ classDiagram
   Root *-- Kind
   Root *-- Persona
   Persona o-- Kind : referenced via kind_ids
+  Kind *-- Needs
   Kind *-- Rates
   Kind *-- Suppression
   Kind *-- Influence
   Kind *-- Action
   Kind *-- Commitment
   Kind *-- Binding
+  Kind *-- NeedMeta
   Persona *-- Needs
+  Persona *-- NeedMeta
   Binding *-- Threshold
 ```
 
@@ -482,6 +491,9 @@ classDiagram
 | `binding.thresholds[].reset_threshold` | ✅                                    | `Math.Max(0.0, trigger_threshold - 5.0)` (Q-S11; held at a floor of 0, so the reset can never sit past reach — see §11.3.4) |
 | `kind_ids`                             | ✅                                    | empty array (no composition)                                                                                                |
 | `sense_of_direction`                   | ✅                                    | `0.5`, where no Kind and no Persona gives it (a number from 0.0 to 1.0)                                                     |
+| `kinds[].needs`                        | ✅                                    | the Persona gives its own; a Need no one gives is `0.0` (§7.8)                                                              |
+| `persona_name`                         | ✅                                    | none; it is only the name to show a person, and the Engine does not read it                                                 |
+| `needs_meta[need].decay_multiplier`    | ✅                                    | `1.0`; it scales the rate of that Need in Step 1 (0.5 is half as fast)                                                      |
 | A Persona's own `rates`, and the rest  | ✅                                    | taken from the `Kind`                                                                                                       |
 
 ### 6.4 The schema_version, Brought Up to Date
@@ -713,7 +725,7 @@ flowchart LR
 
 ### 7.8 The Default Given to a Need Named, but Not Set (from Gemini's own point D-2)
 
-If a `Kind` names a Need's own key in `rates`, `influences`, or `actions`, that is not set at all in the `Persona`'s own `needs`:
+If a `Kind` names a Need's own key in `rates`, `influences`, or `actions`, that is not set at all in the `needs` of the `Persona`, nor of any of its Kinds:
 
 ```text
 The default value, for a Need's own key that is named but not set, is 0.0
@@ -752,6 +764,9 @@ flowchart LR
 | Property    | `sense_of_direction`                                         | the sense of direction of the composed Persona (0.0 to 1.0, read only; 0.5 where none gives it). `Modio` reads it (`modio`, `docs/place_memory_design.md`, §11)                                                                    | **🆕 v1.5**                                                |
 | Method      | `GetNeed(string need)`                                       | read the **effective** value of one Need (post-Influence-cascade per Q-S23). Returns `0.0` for unknown needs after a Warning. Read-only debug API; not for the hot path (use the cached `EffectiveNeeds` buffer in §15.4 instead). | **🆕 v0.1.5; its own sense fixed to `effective` in Q-S54** |
 | Method      | `GetBaseNeed(string need)`                                   | read the **base** (pre-cascade) value of one Need. Stands beside `GetNeed`; inspector tools display both layers. Returns `0.0` for unknown needs after a Warning. Read-only debug API.                                             | **🆕 v0.1.5 (Q-S54)**                                      |
+| Method      | `Snapshot()`                                                 | the whole state at this moment, in one `EngineSnapshot`: the act, the lock, each Need (base and effective), and each score. The live monitor reads it. It makes new objects, so it is not for the hot path                         | v0.3.0                                                     |
+| Event       | `OnSignaled`                                                 | gives each signal, as a string, to who listens (§11). `Agent` joins it to the Bus                                                                                                                                                  | v0.1.5 (Q-S26)                                             |
+| Property    | `agent_id`                                                   | the id of the composed Persona (`AgentID` in the code)                                                                                                                                                                             | v0.1.5                                                     |
 
 ### 8.2 The 5 Steps of Live() (v0.1.3 + v0.1.4 Lock + v0.1.5 where the timer sits)
 
@@ -764,7 +779,7 @@ flowchart TB
   S3["<b>Step 3: Threshold check</b><br/>compare with previous frame<br/><i>Bus.Publish (cached strings)</i><br/><i>RUNS during Lock too (Q-S2)</i><br/><i>first Live: _previous_effective_needs == _effective_needs after Step 2 (Q-S8 + Q-S23)</i>"]
   S4["<b>Step 4: Action score calc</b><br/>new formula with dynamic suppression<br/><i>add commitment.bonus to current action</i><br/><i>'current action' = locked_behavior during Lock (Q-S1)</i><br/><i>skip if force_reset</i><br/><i>first Live: behavior empty → bonus on no action (Q-S9)</i>"]
   Lock{"is_locked?<br/>(v0.1.4)"}
-  S5["<b>Step 5: switch decision</b><br/>pick best score (commitment included)<br/><i>tie-break: declaration order in actions[] (Q-S9)</i><br/><i>commitment moves on switch</i><br/><i>OnSignal raised on behavior change EXCEPT first transition (Q-S31)</i>"]
+  S5["<b>Step 5: switch decision</b><br/>pick best score (commitment included)<br/><i>tie-break: declaration order in actions[] (Q-S9)</i><br/><i>commitment moves on switch</i><br/><i>OnSignaled raised on behavior change EXCEPT first transition (Q-S31)</i>"]
   Skip["Skip Step 5<br/>keep locked_behavior"]
   End(["update behavior"])
   Start --> T0 --> S1 --> S2 --> S3 --> S4 --> Lock
@@ -1425,6 +1440,7 @@ first," by checking the real instance the list truly holds.
 | --- | --- |
 | `Animo.Store.Instance.Register(agent: this)` | signs up an Agent |
 | `Animo.Store.Instance.Unregister(agent: this)` | takes an Agent off the list |
+| `Animo.Store.Instance.IsRegistered(agent_id: "goblin_01")` | true where an Agent of this id is on the list; an empty id gives false |
 | `Animo.Store.Instance.Affect(agent_id: "goblin_01", need: "fear", delta: +30f, force_reset: false)` | passes an Affect on, to the named Agent (called, most often, from Germio's own Executor) |
 
 ### 10.3.1 Affect Edge-Case Contract (v0.1.5)
@@ -1464,9 +1480,9 @@ sequenceDiagram
   Note over Store: _agents[agent_id] = agent (each instance has unique id)
   Agent->>Engine: new Engine(_composed_persona)
   Engine-->>Engine: cache template strings, using the agent_id now set in its place
-  Note over Agent: sign up for Engine.OnSignal → Bus.Publish (Q-S26)
+  Note over Agent: sign up for Engine.OnSignaled → Bus.Publish (Q-S26)
   Agent->>Engine: Live(delta_time: 0.0f) — Q-S34: seed initial behavior
-  Engine-->>Agent: behavior = actions[0] (Q-S9 tie-break)<br/>OnSignal SILENT (Q-S31)
+  Engine-->>Agent: behavior = actions[0] (Q-S9 tie-break)<br/>OnSignaled SILENT (Q-S31)
   Agent->>Engine: GetExpandedActionTrigger(behavior) — Q-S44 cold-path
   Engine-->>Agent: e.g. "animo_goblin_47291_idle"<br/>(template-expanded — same format as Bus path)
   Agent->>Agent: _animator?.Play(trigger) — direct push, no Bus
@@ -1515,14 +1531,15 @@ on an Agent whose own `Awake` never finished.
 | 2 (Q-S64) | Make a deep copy: `_composed_persona = template.DeepCopy()` — so this Agent holds its own state, free to change (the cached template stays shared, and comes to no harm). |
 | 3 (Q-S28 + Q-S59) | Put in place a value for `agent_id`, unique to this one, running thing: `$"{agent_id}_{GetInstanceID()}"`. This stays fixed only within one, single Unity session — a game played over a network must use its own, fixed source of id (say, a `NetworkObjectId`), never `GetInstanceID()`, for any message that crosses hosts. |
 | 4 (Q-S6 + Q-S22) | Register with `Animo.Store.Instance` — now proven to be its own, one-of-a-kind id. |
-| 5 | Build the Engine, from `_composed_persona`; join `Engine.OnSignal` to `_bus?.Publish`. |
+| 5 | Build the Engine, from `_composed_persona`; join `Engine.OnSignaled` to `_bus?.Publish`. |
 | 6 (Q-S34 + Q-S44 + Q-S102) | Run `_engine.Live(delta_time: 0.0f)`, to work out the very first behavior, then push it, straight, to `_animator?.Play(stateName: _engine.behavior)` — the PLAIN act id, matching the state names an Animator Controller truly holds (never the spelled-out Bus form, which Unity's own Animator does not know at all). With no this step, every NPC would stand frozen, in a T-pose, until the second change in behavior. |
 
 **`Update`** (Q-S80 + Q-S115): calls `_engine.Live(delta_time:
 Time.deltaTime)`, each frame — with no this call, an NPC would
 seed its own, first behavior, in `Awake`, then freeze forever.
-Phase 3 may bring in an `ITimeProvider`, to free this from a hard
-tie to `UnityEngine.Time`, for tests.
+An `ITimeProvider`, given by `Agent.SetTimeProvider(provider)`,
+may take the place of `Time.deltaTime`, so a test can give the time
+itself.
 
 **`OnDestroy`** (Q-S96 + Q-S22): should `_composed_persona` be
 `null` (Awake never finished), return, with no word at all — this
@@ -1672,7 +1689,7 @@ Before Q-S130, this discipline was never written down; it was only understood. Q
 
 ### 11.1 Bus Reference
 
-The `Agent` (MonoBehaviour) holds the `Bus` link, through the Inspector. Neither `Store` nor `Engine` holds it. **The Engine gives word to any outside listener, through the `OnSignal` event (v0.1.5, Q-S26)**; `Agent` signs up for this, in `Awake`, and sends each payload on, to `Bus.Publish(signal_id)`.
+The `Agent` (MonoBehaviour) holds the `Bus` link, through the Inspector. Neither `Store` nor `Engine` holds it. **The Engine gives word to any outside listener, through the `OnSignaled` event (v0.1.5, Q-S26)**; `Agent` signs up for this, in `Awake`, and sends each payload on, to `Bus.Publish(signal_id)`.
 
 ```mermaid
 flowchart LR
@@ -1682,7 +1699,7 @@ flowchart LR
   Bus["Germio.Bus"]
   Inspector -.->|"SerializeField"| Agent
   Agent -->|"Bus.Publish(signal_id)"| Bus
-  Engine -->|"OnSignal event<br/>(Q-S26)"| Agent
+  Engine -->|"OnSignaled event<br/>(Q-S26)"| Agent
   style Bus fill:#e8d5ff,stroke:#7e3ff2
   style Engine fill:#e8f4f8,stroke:#0369a1
 ```
@@ -1693,7 +1710,7 @@ Should `Bus` be `null`: write a Warning once, then stay quiet. Animo can be used
 
 Before Q-S26, the §15.5 sample showed `_bus.Publish(signal_id: t.expanded_trigger)` *inside* the Engine. That call could never truly work, in the way the code was built, since §11.1 states, in plain words, that the Engine holds no Bus link at all, and `Engine.cs` has no Bus field, no event, and no way to be called back. A Threshold's own firing was shut inside the Engine, with no way out at all.
 
-Q-S26 adds the missing wire, as a C# `event Action<string>? OnSignal`, on `Engine`. The Engine's own five-step loop raises it, whenever:
+Q-S26 adds the missing wire, as a C# `event Action<string>? OnSignaled`, on `Engine`. The Engine's own five-step loop raises it, whenever:
 
 + **Step 3** fires a Threshold (an `expanded_trigger` payload)
 + **Step 4 / Step 5** brings a `behavior` change to a close (an `expanded_action_change` payload, from `_cached_action_triggers`)
@@ -1701,11 +1718,11 @@ Q-S26 adds the missing wire, as a C# `event Action<string>? OnSignal`, on `Engin
 `Agent` signs up, once, in `Awake`:
 
 `Agent` (a MonoBehaviour) signs up, once, in `Awake`: it builds the
-Engine from the composed Persona, joins itself to `Engine.OnSignal`
+Engine from the composed Persona, joins itself to `Engine.OnSignaled`
 (sending each signal on to `_bus?.Publish(signal_id: signal_id)`),
 and registers itself with `Animo.Store.Instance`.
 
-Engine stays a plain C# library — it knows only `string` messages, never `Germio.Bus`. A test can sign up a `MockBus`-style listener, straight, to `engine.OnSignal`, with no touch at all to Bus or Agent.
+Engine stays a plain C# library — it knows only `string` messages, never `Germio.Bus`. A test can sign up a `MockBus`-style listener, straight, to `engine.OnSignaled`, with no touch at all to Bus or Agent.
 
 ### 11.2 on_action_change Firing (template cache)
 
@@ -1762,12 +1779,12 @@ The change of states, above, has **two states (Below / Above), which means it ne
 
 Q-S25 adds `internal bool is_above` to `Threshold`. Step 3 reads + writes this state per the §11.3.2 mermaid:
 
-| Branch                                  | Condition                                       | Action                                               |
-| --------------------------------------- | ----------------------------------------------- | ---------------------------------------------------- |
-| Below state, value crosses up           | `!is_above && curr >= trigger_threshold`        | `is_above = true`; emit `OnSignal(expanded_trigger)` |
-| Below state, value stays low            | `!is_above && curr < trigger_threshold`         | does nothing at all                                  |
-| Above state, value drops to/below reset | `is_above && curr <= effective_reset_threshold` | `is_above = false`; **no fire** (re-arm only)        |
-| Above state, value stays high           | `is_above && curr > effective_reset_threshold`  | does nothing at all (suppression of duplicate fires) |
+| Branch                                  | Condition                                       | Action                                                 |
+| --------------------------------------- | ----------------------------------------------- | ------------------------------------------------------ |
+| Below state, value crosses up           | `!is_above && curr >= trigger_threshold`        | `is_above = true`; emit `OnSignaled(expanded_trigger)` |
+| Below state, value stays low            | `!is_above && curr < trigger_threshold`         | does nothing at all                                    |
+| Above state, value drops to/below reset | `is_above && curr <= effective_reset_threshold` | `is_above = false`; **no fire** (re-arm only)          |
+| Above state, value stays high           | `is_above && curr > effective_reset_threshold`  | does nothing at all (suppression of duplicate fires)   |
 
 `effective_reset_threshold = reset_threshold ?? Math.Max(0f, trigger_threshold - 5f)` (Q-S11 floor).
 
@@ -1860,7 +1877,7 @@ flowchart TB
 | **A002**  | `persona.agent_id` is snake_case, not empty, unique, ≤128 chars                                                                                                                                                                                                                                                                                            | Error                | —                                                    |
 | **A003**  | `kind.kind_id` is snake_case, not empty, unique, ≤128 chars                                                                                                                                                                                                                                                                                                | Error                | —                                                    |
 | **A004**  | All `persona.kind_ids` exist in `kinds`                                                                                                                                                                                                                                                                                                                    | Error                | —                                                    |
-| **A005**  | All `needs` values are in 0.0 to 100.0                                                                                                                                                                                                                                                                                                                     | Error                | —                                                    |
+| **A005**  | All `needs` values, of a Kind and of a Persona, are in 0.0 to 100.0. A `rates` value, or a `decay_multiplier`, that is NaN or Infinity is this Error too                                                                                                                                                                                                   | Error                | —                                                    |
 | **A006**  | `suppression` keys are only `tier2`–`tier5`, values 0.0 to 1.0                                                                                                                                                                                                                                                                                             | Error                | —                                                    |
 | **A007**  | `actions[].tier` is 1 to 5                                                                                                                                                                                                                                                                                                                                 | Error                | —                                                    |
 | **A008**  | `actions[].exponent` is 0.1 to 5.0                                                                                                                                                                                                                                                                                                                         | Error                | —                                                    |
@@ -1869,16 +1886,16 @@ flowchart TB
 | **A011a** | If no `kind_ids`, the Persona must have at least one `actions`                                                                                                                                                                                                                                                                                             | Error                | —                                                    |
 | **A011b** | If `kind_ids` exists, `actions` may be omitted                                                                                                                                                                                                                                                                                                             | —                    | —                                                    |
 | **A012**  | `influences[].coefficient` is -1.0 to 1.0                                                                                                                                                                                                                                                                                                                  | Error                | —                                                    |
-| **A013**  | `rates` keys sit inside the `needs` keys, with none held apart                                                                                                                                                                                                                                                                                             | Warning              | —                                                    |
+| **A013**  | `rates` keys sit inside the `needs` keys of the Persona and of its Kinds, with none held apart                                                                                                                                                                                                                                                             | Warning              | —                                                    |
 | **A014**  | `binding.on_action_change` placeholders only `{agent_id}` / `{behavior}`                                                                                                                                                                                                                                                                                   | Error                | —                                                    |
 | **A015**  | `thresholds[].trigger` placeholders only `{agent_id}`                                                                                                                                                                                                                                                                                                      | Error                | —                                                    |
-| **A016**  | `binding` is missing. Composer fills with a default value (`animo_{agent_id}_{behavior}` and the rest, from §6.3) so the state kept inside is never null, once the whole is put together. (v0.1.5, Q-S7.)                                                                                                                                                  | Warning              | —                                                    |
+| **A016**  | `binding` is missing in the Persona and in all of its Kinds. Composer fills with a default value (`animo_{agent_id}_{behavior}` and the rest, from §6.3) so the state kept inside is never null, once the whole is put together. (v0.1.5, Q-S7.)                                                                                                           | Warning              | —                                                    |
 | **A017**  | ~~`hysteresis.bonus` ≤ `hysteresis.decay`~~                                                                                                                                                                                                                                                                                                                | **past its own use** | **🪦 taken out in v0.1.3** (no `decay` field at all) |
 | **A018**  | `agent_id` / `kind_id` ≤ 128 chars (merged into A002/A003)                                                                                                                                                                                                                                                                                                 | Error                | —                                                    |
 | **A019**  | A Need's own name looks like a spelling mistake of a standard need — see note below                                                                                                                                                                                                                                                                        |                      |                                                      |
-| **A020a** | `kind.rates` key is not in the `needs` of the Persona pointing to it                                                                                                                                                                                                                                                                                       | Warning              | —                                                    |
-| **A020b** | `kind.influences` source/target is not in `needs`                                                                                                                                                                                                                                                                                                          | Warning              | —                                                    |
-| **A020c** | `kind.actions[].need` is not in `needs`                                                                                                                                                                                                                                                                                                                    | Warning              | —                                                    |
+| **A020a** | `kind.rates` key is not in the `needs` of the Persona pointing to it, nor of any of its Kinds                                                                                                                                                                                                                                                              | Warning              | —                                                    |
+| **A020b** | `kind.influences` source/target is not in those `needs`                                                                                                                                                                                                                                                                                                    | Warning              | —                                                    |
+| **A020c** | `kind.actions[].need` is not in those `needs`                                                                                                                                                                                                                                                                                                              | Warning              | —                                                    |
 | **A021**  | `schema_version` must be `"1.3"`, `"1.4"`, or `"1.5"`                                                                                                                                                                                                                                                                                                      | Error                | keeps v0.1.4 working with what came before           |
 | **A022**  | `actions[].need` is required                                                                                                                                                                                                                                                                                                                               | Error                | v0.1.1                                               |
 | **A023**  | `thresholds[].trigger_threshold > reset_threshold`                                                                                                                                                                                                                                                                                                         | Error                | v0.1.1                                               |
@@ -2002,13 +2019,17 @@ Error before Engine ever starts.
 | `Validate(Root root)` | Stage 1 — works on the raw Root. Runs A000-A034, A038, and A041. |
 | `ValidateStage2(Persona composed)` | Stage 2 — works on the composed Persona. Runs A019 (a check for a spelling mistake, against the composed needs_meta — Q-S39), A025 (a cycle, once composed), A035 (after fill-in, trigger>reset), A036 (composed actions[] holds something), A037 (more-than-one-edge, same target — Warning), A038's "needs_meta, with nothing pointing to it" check (Q-S41 + Q-S49 + Q-S57), A039 (a Warning, for two thresholds sitting close together — Q-S47), and A040 (composed actions[].id staying its own, alone — Q-S113, Error). A038's own tier-out-of-range stays a Stage 1 Error. Called by `PersonaCache.GetComposed` (Q-S29), and merged into the Initialize-time ValidationResult. |
 
+**`Issue`** — one finding: `rule_id`, `severity` (Error, Warning, or Info), `message`, and `path` (the place in the JSON).
+
 **`ValidationResult`**:
 
 | Member | What it does |
 | --- | --- |
-| `errors` / `warnings` / `infos` | lists of `ValidationFinding` |
+| `errors` / `warnings` / `infos` | lists of `Issue` |
 | `has_errors` / `has_warnings` (bool) | worked out fresh, each time, from the list's own count — never a throw (Q-S149) |
 | `HasRule(string rule_id)` | true where a finding names this rule |
+| `HasRuleWithSeverity(string rule_id, Severity severity)` | true where a finding names this rule, with this `severity` (Q-S106) |
+| `issues` | every `Issue`, in the order found |
 | `Merge(ValidationResult other)` | folds another's findings into this one, keeping this one's own findings first — used by `PersonaCache.GetComposed`, to fold each template's own Stage 2 findings into the whole, at Initialize time (Q-S29) |
 
 **(v0.1.5, Q-S74)** Every property here uses `snake_case`, to match
@@ -2162,6 +2183,7 @@ while the game runs.
 | `IDLE_TIER` | `5` | the tier the `idle` Need sits at |
 | `DEFAULT_RESET_OFFSET` | `5.0f` | the gap Composer fills in, for a left-out `reset_threshold` |
 | `DEFAULT_COMMITMENT_BONUS` | `0.0f` | the default, where `commitment.bonus` is left out |
+| `MIN_COMMITMENT_BONUS` / `MAX_COMMITMENT_BONUS` | `0.0f` / `50.0f` | the range `commitment.bonus` may take (A028) |
 | `MIN_SENSE_OF_DIRECTION` / `MAX_SENSE_OF_DIRECTION` | `0.0f` / `1.0f` | the range `sense_of_direction` may take (A041) |
 | `DEFAULT_SENSE_OF_DIRECTION` | `0.5f` | the default, where no Kind and no Persona gives `sense_of_direction` |
 | `COMMITMENT_BONUS_WARN_THRESHOLD` | `30.0f` | A028 fires a Warning, past this |
@@ -2484,10 +2506,10 @@ The constructor's own steps:
 
 **`OnBehaviorChanged(previous_behavior, new_behavior)`** — makes no
 room for a string, at all, each frame. Gives word, through
-`OnSignal` (Q-S26), never through `_bus` (the Engine holds no such
+`OnSignaled` (Q-S26), never through `_bus` (the Engine holds no such
 field). **(Q-S31)** The FIRST behavior, ever given, in the Engine's
 whole life (the change from `""` to the first act, by Q-S9's own
-tie-break) does NOT raise `OnSignal` — with no such rule, 100 NPCs,
+tie-break) does NOT raise `OnSignaled` — with no such rule, 100 NPCs,
 spawning into a scene, would all, at once, send out 100
 `animo_*_idle` signals, on frame 1, a storm right at the start. A
 change AFTER the first frame still fires, as always.
@@ -2506,7 +2528,7 @@ a Dictionary (v0.1.5, Q-S23 + Q-S25 + Q-S26 + Q-S86 + Q-S107):
 | --- | --- |
 | Q-S23 | Reads the evened-out Need, never the base Need — so a rise, driven by an Influence, is seen too. |
 | Q-S25 | Runs a true Below/Above change of states, on each Threshold (§11.3.2); with no `is_above`, a plain crossing check chatters, right at `trigger`, and `reset_threshold` never runs at all. |
-| Q-S26 | Fires through `OnSignal`, never through a `_bus` that does not exist, on the Engine. `Agent` sends it on to Bus. |
+| Q-S26 | Fires through `OnSignaled`, never through a `_bus` that does not exist, on the Engine. `Agent` sends it on to Bus. |
 | Q-S86 | No waste, on the hot path: since Composer always fills `reset_threshold` (Q-S11), it is never null, by the time Step 3 runs; `t.reset_threshold!.Value` is read straight, with no null check thrown away, each frame. |
 | Q-S107 | Reads `_persona.binding?.thresholds ?? Array.Empty<Threshold>()`, matching the same, null-safe form the constructor uses — a Persona built by hand, with no `binding` at all, can never crash `Live(delta_time)`. |
 
@@ -2632,7 +2654,6 @@ animo/
 │  ├─ audit/                         ← points to make better, one file for each
 │  └─ standard/                      ← the rules for code and for papers
 ├─ tools/                            ← the checks the commit hooks run
-├─ validate_examples.mjs
 ├─ project_all_code.ps1
 ├─ project_to_zip.ps1
 └─ Tests~/
@@ -2830,6 +2851,7 @@ Frustration spreads into "fear", "a fall in confidence", and "give up, and rest"
 
 ```json
 {
+  "schema_version": "1.5",
   "kinds": [
     { "kind_id": "villager", "actions": [
       { "id": "Socialize", "need": "loneliness", "tier": 3, "exponent": 1.3 },
@@ -2854,6 +2876,7 @@ Frustration spreads into "fear", "a fall in confidence", and "give up, and rest"
 
 ```json
 {
+  "schema_version": "1.5",
   "kinds": [
     { "kind_id": "heroine", "actions": [
       { "id": "Confront", "need": "anger",       "tier": 2, "exponent": 2.0 },

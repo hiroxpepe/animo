@@ -75,13 +75,17 @@
 
     "need_meta": {
       "type": "object",
-      "description": "(v0.1.5, Q-S30 + Q-S121) Per-Need metadata. Currently only tier (1-5 per Maslow, range enforced by C# Validator A038) — for genre-custom Needs that should participate in tier suppression (e.g. oxygen=tier1 in survival games). v0.2/v0.3 may add decay_multiplier, label, etc.",
+      "description": "(v0.1.5, Q-S30 + Q-S121) Per-Need metadata. tier (1-5 per Maslow, range enforced by C# Validator A038) — for genre-custom Needs that should participate in tier suppression (e.g. oxygen=tier1 in survival games). decay_multiplier scales the rate of the Need.",
       "additionalProperties": false,
       "required": ["tier"],
       "properties": {
         "tier": {
           "type": "integer",
           "description": "Maslow tier (1-5) for Need participation in §9.3.4 max_lower_tier_intensity. Validator A038 enforces the [1, 5] range with a human-readable Error (Q-S121)."
+        },
+        "decay_multiplier": {
+          "type": "number",
+          "description": "Scales the rate of this Need in Step 1. May be left out; the default is 1.0. Below 1.0 the Need moves more slowly, above 1.0 faster."
         }
       }
     },
@@ -220,6 +224,7 @@
       "required": ["agent_id"],
       "properties": {
         "agent_id":    { "$ref": "#/definitions/snake_case_id" },
+        "persona_name": { "type": "string", "description": "The name to show a person. The engine does not read it." },
         "kind_ids":    { "type": "array", "items": { "$ref": "#/definitions/snake_case_id" } },
         "needs":       { "$ref": "#/definitions/needs_map" },
         "rates":       { "$ref": "#/definitions/rates_map" },

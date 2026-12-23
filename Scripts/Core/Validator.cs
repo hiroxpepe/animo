@@ -294,6 +294,7 @@ namespace Animo.Core {
 
         static void validateKindFields(Kind kind, int kind_index, Action<Issue> emit) {
             string kind_path = $"kinds[{kind_index}]";
+            if (kind.needs != null)       validateNeeds(needs: kind.needs, path: $"{kind_path}.needs", emit: emit);
             if (kind.rates != null)       validateRates(rates: kind.rates, path: $"{kind_path}.rates", emit: emit);
             if (kind.suppression != null) validateSuppression(suppression: kind.suppression, path: $"{kind_path}.suppression", emit: emit);
             if (kind.influences != null)  validateInfluences(influences: kind.influences, path: $"{kind_path}.influences", emit: emit);
@@ -342,44 +343,47 @@ namespace Animo.Core {
             if (persona.binding    != null) validateBinding(binding: persona.binding, path: $"{persona_path}.binding", emit: emit);
             if (persona.needs_meta != null) validateNeedsMeta(meta: persona.needs_meta, path: $"{persona_path}.needs_meta", emit: emit);
             validateSenseOfDirection(value: persona.sense_of_direction, path: $"{persona_path}.sense_of_direction", emit: emit);
+            // The Needs this Persona is given: its own, and those of its Kinds (§7.2). Null where no one gives any.
+            var given_needs = givenNeeds(persona: persona, root: root);
             // A013: rates keys are subset of needs keys.
-            if (persona.rates != null && persona.needs != null) {
+            if (persona.rates != null && given_needs != null) {
                 foreach (var rate_key in persona.rates.values.Keys)
-                    if (!persona.needs.values.ContainsKey(rate_key))
+                    if (!given_needs.Contains(rate_key))
                         emit(new Issue(rule_id: "A013", severity: Severity.Warning,
                             message: $"{persona_path}: rates key '{rate_key}' is not in needs.", path: $"{persona_path}.rates"));
             }
 
-            // A020a/b/c: cross-kind checks (kind fields referencing Needs not in referencing Persona.needs).
-            if (persona.kind_ids != null && persona.needs != null) {
-                var persona_needs = new HashSet<string>(persona.needs.values.Keys);
+            // A020a/b/c: cross-kind checks (kind fields referencing Needs that neither the Persona nor its Kinds give).
+            if (persona.kind_ids != null && given_needs != null) {
                 foreach (var kind_id in persona.kind_ids) {
                     var kind = findKind(root: root, kind_id: kind_id);
                     if (kind == null) continue;
-                    // A020a: kind.rates key not in persona.needs.
+                    // A020a: kind.rates key not in the given Needs.
                     if (kind.rates != null)
                         foreach (var rate_key in kind.rates.values.Keys)
-                            if (!persona_needs.Contains(rate_key))
+                            if (!given_needs.Contains(rate_key))
                                 emit(new Issue(rule_id: "A020a", severity: Severity.Warning,
-                                    message: $"{persona_path}: kind '{kind_id}' rates key '{rate_key}' not in persona.needs.", path: $"{persona_path}.kind_ids"));
-                    // A020b: kind.influences source/target not in persona.needs.
+                                    message: $"{persona_path}: kind '{kind_id}' rates key '{rate_key}' not in the needs of the persona or of its kinds.", path: $"{persona_path}.kind_ids"));
+                    // A020b: kind.influences source/target not in the given Needs.
                     if (kind.influences != null)
                         foreach (var influence in kind.influences) {
-                            if (!persona_needs.Contains(influence.source))
+                            if (!given_needs.Contains(influence.source))
                                 emit(new Issue(rule_id: "A020b", severity: Severity.Warning,
-                                    message: $"{persona_path}: kind '{kind_id}' influence source '{influence.source}' not in persona.needs.", path: $"{persona_path}.kind_ids"));
-                            if (!persona_needs.Contains(influence.target))
+                                    message: $"{persona_path}: kind '{kind_id}' influence source '{influence.source}' not in the needs of the persona or of its kinds.", path: $"{persona_path}.kind_ids"));
+                            if (!given_needs.Contains(influence.target))
                                 emit(new Issue(rule_id: "A020b", severity: Severity.Warning,
-                                    message: $"{persona_path}: kind '{kind_id}' influence target '{influence.target}' not in persona.needs.", path: $"{persona_path}.kind_ids"));
+                                    message: $"{persona_path}: kind '{kind_id}' influence target '{influence.target}' not in the needs of the persona or of its kinds.", path: $"{persona_path}.kind_ids"));
                         }
-                    // A020c: kind.actions[].need not in persona.needs.
+                    // A020c: kind.actions[].need not in the given Needs.
                     if (kind.actions != null)
                         foreach (var act in kind.actions)
-                            if (!persona_needs.Contains(act.need))
+                            if (!given_needs.Contains(act.need))
                                 emit(new Issue(rule_id: "A020c", severity: Severity.Warning,
-                                    message: $"{persona_path}: kind '{kind_id}' action '{act.id}' need '{act.need}' not in persona.needs.", path: $"{persona_path}.kind_ids"));
+                                    message: $"{persona_path}: kind '{kind_id}' action '{act.id}' need '{act.need}' not in the needs of the persona or of its kinds.", path: $"{persona_path}.kind_ids"));
                 }
             }
+            // A016: neither the Persona nor any of its Kinds gives a binding.
+            if (persona.binding == null && !kindsOf(persona: persona, root: root).Any(kind => kind.binding != null))
                 emit(new Issue(rule_id: "A016", severity: Severity.Warning,
                     message: $"personas[{persona_index}] has no binding. Composer will fill defaults.",
                     path: $"{persona_path}.binding"));
@@ -410,6 +414,21 @@ namespace Animo.Core {
                         message: $"personas[{persona_index}]: no low-tier fallback action besides idle.",
                         path: $"{persona_path}.actions"));
             }
+        }
+
+        static IEnumerable<Kind> kindsOf(Persona persona, Root root) {
+            if (persona.kind_ids == null) yield break;
+            foreach (var kind_id in persona.kind_ids) {
+                var kind = findKind(root: root, kind_id: kind_id);
+                if (kind != null) yield return kind;
+            }
+        }
+
+        static HashSet<string>? givenNeeds(Persona persona, Root root) {
+            HashSet<string>? given = persona.needs != null ? new HashSet<string>(persona.needs.values.Keys) : null;
+            foreach (var kind in kindsOf(persona: persona, root: root))
+                if (kind.needs != null) (given ??= new HashSet<string>()).UnionWith(kind.needs.values.Keys);
+            return given;
         }
 
         static void validateNeeds(Needs needs, string path, Action<Issue> emit) {
@@ -538,6 +557,10 @@ namespace Animo.Core {
             // A038 Stage 1: tier out of range → Error.
             // A038 Stage 1: standard Need tier mismatch → Warning.
             foreach (var entry in meta) {
+                // A005-class, as a rate is: NaN or Infinity would go into every Step 1 decay.
+                if (float.IsNaN(entry.Value.decay_multiplier) || float.IsInfinity(entry.Value.decay_multiplier))
+                    emit(new Issue(rule_id: "A005", severity: Severity.Error,
+                        message: $"{path}['{entry.Key}'].decay_multiplier = {entry.Value.decay_multiplier} is NaN or Infinity.", path: path));
                 if (entry.Value.tier < 1 || entry.Value.tier > 5)
                     emit(new Issue(rule_id: "A038", severity: Severity.Error,
                         message: $"{path}['{entry.Key}'].tier = {entry.Value.tier} is outside [1, 5].", path: path));

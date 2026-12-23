@@ -29,12 +29,16 @@ namespace Animo.Tests.EditMode.Helpers {
         // public static Methods [verb]
 
         /// <summary>Reads one file of `examples/`.</summary>
-        public static Root Load(string file_name) {
+        public static Root Load(string file_name) =>
+            JSON.Parse(File.ReadAllText(Path.Combine(TopFolder(), "examples", file_name)));
+
+        /// <summary>Finds the top folder of the repository.</summary>
+        public static string TopFolder() {
             string? folder = Directory.GetCurrentDirectory();
             while (folder != null && !File.Exists(Path.Combine(folder, "Scripts", "Const.cs")))
                 folder = Directory.GetParent(folder)?.FullName;
             if (folder == null) throw new DirectoryNotFoundException("The top folder of the repository is not found.");
-            return JSON.Parse(File.ReadAllText(Path.Combine(folder, "examples", file_name)));
+            return folder;
         }
 
         /// <summary>

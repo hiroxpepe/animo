@@ -30,6 +30,7 @@ namespace Animo.Model {
         // public Properties [noun, adjective]
 
         public string kind_id { get; set; } = "";
+        public Needs? needs { get; set; }
         public Rates? rates { get; set; }
         public Suppression? suppression { get; set; }
         public List<Influence>? influences { get; set; }
@@ -323,20 +324,20 @@ namespace Animo.Model {
     [Serializable]
     public class Influence {
         ///////////////////////////////////////////////////////////////////////////////////////////////
+        // internal Fields
+
+        // (v0.1.5, §16.3.4 Pre-cache Principle) Baked by Engine ctor PHASE B from
+        // _need_index. Hot-path Step 2 uses these int indices in place of string
+        // lookups. -1 = not yet baked. Internal, so that no JSON can set them.
+        internal int source_index = -1;
+        internal int target_index = -1;
+
+        ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Properties [noun, adjective]
 
         public string source { get; set; } = "";
         public string target { get; set; } = "";
         public float coefficient { get; set; } = 0f;
-
-        /// <summary>
-        /// (v0.1.5, §16.3.4 Pre-cache Principle) Baked by Engine ctor PHASE B
-        /// from _need_index. Hot-path Step 2 uses these int indices directly
-        /// instead of string lookups. -1 = not yet baked.
-        /// </summary>
-        public int source_index { get; set; } = -1;
-
-        public int target_index { get; set; } = -1;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Methods [verb]
