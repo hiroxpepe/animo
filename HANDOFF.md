@@ -17,14 +17,57 @@ State on 2026-12-23, checked against the code.
 
 | # | Part | State |
 | --- | --- | --- |
-| 1 | Phases | `PHASE-01` to `PHASE-04` are done; `PHASE-05` is in progress: the joining up to a real game is `modio`'s `TASK-015`, and what `animo` still owes are the persona tasks |
+| 1 | Phases | `PHASE-01` to `PHASE-04` are done; `PHASE-05` is in progress: the joining up to a real game is `modio`'s `TASK-015`, and what `animo` still owes is under "Next move" |
 | 2 | The engine | `Scripts/Animo.csproj` is `netstandard2.1` with `LangVersion` 12 and builds clean (`TASK-004`, done) |
 | 3 | The tests | 874 in `Tests~/EditModeTests` and 5 in `Tests~/MiniUnity.SelfTests`, all pass |
 
+## What holds the parts to one another
+
+A field, a rule, or a fixed value stands in the code, in the schema, and
+in the spec. On 2026-12-23 many of them were found out of step, and no
+test had seen it. Four tests hold them now. When one is Red, look for the
+part that was forgotten; do not make the test weaker.
+
+| # | Test, in `Tests~/EditModeTests/` | What it holds |
+| --- | --- | --- |
+| 1 | `Validator/SchemaAndCodeAgreeTests.cs` | the fields of the code, the schema, and the spec are the same; each sample fits the schema and gives no Warning |
+| 2 | `Validator/RuleTableTests.cs` | each rule fires for its own fault alone, and says nothing for a good file; a new rule needs a row |
+| 3 | `Convention/UnfinishedCodeTests.cs` | no empty method, no fixed value that nothing reads, no note that says a part is still to be built |
+| 4 | `Bootstrapper/MessagesReachTheConsoleTests.cs` and `StartOfPlayTests.cs` | the files for Unity alone are built and run, by way of `Helpers/UnityBuild.cs`, against small stand-ins |
+
+What they do not hold: if the words of the spec are true in sense, and
+how the true Unity acts.
+
+## To look at once in the true Unity
+
+These three were built with no Unity at hand (`TASK-030`, `TASK-031`).
+They wait for the PC of the master at home. One start of the Editor is
+enough for all three.
+
+| # | What to do | It is right when |
+| --- | --- | --- |
+| 1 | Open the game with the newest `animo` | the package is read with no error, with `com.unity.nuget.newtonsoft-json` `3.2.1` |
+| 2 | Set a Need in the JSON to `101`, and press Play; then put it back | one red line with `[A005]` is in the console; with the good file there is no line from `animo` |
+| 3 | In Project Settings, Editor, set `When entering Play Mode` to `Reload Scene only`, and press Play two times | the second Play gives no Warning that says `already registered` |
+
 ## Next move
 
-There are 8 open tasks, all in `PHASE-XX` (see `TASKLIST.md`; it sets no order): the personas (`TASK-002`,
-`021`), the restore of an Engine from a Snapshot (`TASK-014` to `017`, one group; `TASK-014` and `TASK-015` wait for the word of the master, see the notes), and a MockBus and a long soak test (`TASK-003`, `012`).
+There are 8 open tasks, all in `PHASE-XX` (see `TASKLIST.md`; it sets no order).
+
+| # | Task | What it waits for |
+| --- | --- | --- |
+| 1 | `TASK-003`, a direct check of `Bus.Publish` in a Lock | nothing; `Helpers/UnityBuild.cs` can now run an `Agent` with a stand-in `Bus` |
+| 2 | `TASK-014` to `017`, a Restore from a Snapshot (one group) | two words of the master, in the notes of `TASK-014` and `TASK-015` |
+| 3 | `TASK-002`, a display name for a need or an action | the master, on the shape of the field |
+| 4 | `TASK-021`, a third persona with `fear` and `frustration` | the step in the game that asks for it |
+| 5 | `TASK-012`, a long run in the true Unity | a real need for it; it is not owed |
+
+**For `modio`:** the sense of direction is built (`TASK-027`). Read it
+from `Engine.SenseOfDirection` (0.0 to 1.0, set once at the start, with
+no garbage), and a Need from `Engine.GetNeed`. `TASK-075` of `modio`
+waited for this.
+
+Four points to make better are in `docs/audit/`; the master decides on each.
 
 ## The old record of choices
 
