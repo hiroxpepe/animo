@@ -742,6 +742,7 @@ flowchart LR
 | Kind        | Name                                                         | Purpose                                                                                                                                                                                                                            | Added                                                      |
 | ----------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | Constructor | `Engine(Persona persona)`                                    | takes a fully composed `Persona` from `Composer`                                                                                                                                                                                   | v0.1.0                                                     |
+| Method      | `Live(float delta_time)`                                     | run one frame, through the five steps (§8.2). `0` moves no time forward; a value below `0`, or `NaN`, throws (§8.2.0b)                                                                                                             | v0.1.0                                                     |
 | Method      | `Affect(string need, float delta, bool force_reset = false)` | an outside push (see §8.7, §10.2). `NaN` delta and empty/null need throw; ±Inf delta clamps; unknown need warns + does nothing at all (v0.1.5)                                                                                     | v0.1.0                                                     |
 | Property    | `behavior`                                                   | current action (string)                                                                                                                                                                                                            | v0.1.0                                                     |
 | Method      | `Lock(float duration, LockMode mode = LockMode.Hard)`        | behavior lock (see §23). `duration = 0` is immediate Unlock; `duration < 0` throws; re-Lock replaces (v0.1.5)                                                                                                                      | **🆕 v0.1.4**                                              |
@@ -787,6 +788,14 @@ The very first `Live(delta_time)`, right after `new Engine(persona)`, runs throu
 
 + **Step 3 (Q-S8 + Q-S23)**: `_previous_effective_needs` was given its own, first values, in the Engine's own constructor, by running one Step 2 pass over the Needs at spawn (§15.6), so, on the very first `Live(delta_time)`, `_previous_effective_needs[i] == _effective_needs[i]`, for every single `i`. No Need is shown as having "risen this very frame", and no Threshold can fire when it should not. A Persona spawned with `fear: 80` does **not** cry out the moment the scene loads — only a real, true rise, after spawn, fires it. Q-S23 also closes a break in the chain: a rise in `_effective_needs`, driven by an Influence, now drives a Threshold's own firing too, fixing the §24.5.3 chain, from frustration to anger, that, before Q-S23, could never be seen by the Bus at all.
 + **Step 5 (Q-S9)**: `behavior` reads `""`, before the first `Live` ever runs (§8.1). Step 4's own `commitment.bonus` adds to no act, this frame at all (the "act right now" does not, in fact, exist yet). Every act competes on its own, plain score. If two or more acts tie at the highest score (exactly what happens when every Need reads `0.0` at spawn — every act's own `intensity` is `0`, so every act's own score is `0`), **the act whose own `id` comes first, in the persona's own `actions[]` array, wins**. This makes the act, at the moment of spawn, always the same, every time: put `Idle` (or whatever else is meant as the true default) at index 0 of `actions[]`.
+
+#### 8.2.0b Live Edge-Case Contract (v0.1.5, Q11 + Q12 + Q13)
+
+| Input                    | What it does                                                             | Why                                                                          |
+| ------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `delta_time = 0`         | no Need moves in Step 1; the Lock timer stays; Steps 2 to 5 still run    | a game stopped for a time, and the first frame at spawn, both need it        |
+| `delta_time < 0`         | throw `ArgumentException`                                                | time never runs back; fails right away, with a loud word                     |
+| `delta_time = float.NaN` | throw `ArgumentException`                                                | `NaN` would ruin every Need in Step 1, and pass on everywhere                |
 
 #### 8.2.1 Step Changes by Version
 
@@ -1625,6 +1634,13 @@ resting on the Phase 3 build), giving back a `Root`; then calls
 Agent's own `Awake` may call, with no risk,
 `PersonaCache.GetComposed(template_id)`.
 
+**When the JSON cannot be read** (v0.1.5, Q-S133): should `Parse`
+throw, `Awake` writes one `AnimoLog.Error`, with the reason in it,
+then throws the same error again. It is never kept quiet: Unity shows
+it with the full list of calls, and `PersonaCache.Initialize` does not
+run. Should `_animo_json` not be set at all, `Awake` writes one
+`AnimoLog.Error`, and stops there, with no throw.
+
 **`OnDestroy`** (v0.1.5, Q-S58 + Q-S78 + Q-S118): clears BOTH
 `PersonaCache` AND `Store`, on a scene's own unload — but ONLY
 while the Editor sits, stopped, after a Play session (checked by
@@ -1892,7 +1908,7 @@ flowchart TB
 + **A036**: After Composer cascade, the per-Persona `actions[]` list MUST hold at least one thing. Catches the case where `kind_ids` points to a Kind with an empty `actions[]`, and the Persona itself said nothing of `actions` (a real, allowed case, under A011b, in stage 1) — the put-together result is `[]`, and Step 5's own way of breaking a tie would throw `InvalidOperationException`, on the very first `Live(delta_time)`. Q6's own claim, that "A011a covers this same case, after putting-together," was false in its own build, since A011a runs only in stage 1; A036 closes this real gap.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | **Error**            | **🆕 v0.1.5 (Q-S18)**
 + **A037**: Two or more `influences[]` entries write into the same, one Need. With the Clamp part way through the cascade (§8.6.3), the real answer rests on the order those edges are worked through — an order that is always fixed the same way, by the composed `influences[]` (Q-S19/S20, Persona first), but the LLM's own writer may not see that changing the order changes the answer. A Warning, not an Error: this way of building it is fully allowed, and gives the same answer, each time; this is only a rule that gives a small push, to look again.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Warning              | **🆕 v0.1.5 (Q-S20)**
 + **A038**: A check of `needs_meta[need].tier` (Q-S30 + Q-S41 + Q-S49 + Q-S57). **Stage 1 (raw, per-Persona/Kind)**: a tier outside `[1, 5]` ⇒ **Error**. **Stage 2 (composed)**: a `needs_meta` entry, whose Need is *neither* in composed `needs[]` *nor* pointed to by composed `actions[].need` *nor* pointed to by composed `influences[].source/target` *nor* pointed to by composed `binding.thresholds[].need` *nor* keyed by composed `rates` ⇒ **Warning** (the metadata truly has nothing pointing to it). **Stage 1**: a `needs_meta` entry writing over a standard Need's own tier, with a value that does not match §13.3 ⇒ **Warning** (the §13.3 value still wins; the mismatch is shown). The "in use" union grew, bit by bit: Q-S41 widened it past `needs[]` (adding actions/influences); Q-S49 added `binding.thresholds[].need` (a signal-only Need pattern); **Q-S57 adds `rates`** (a pure-rate Need pattern — a Need that only moves, by fading, and is read by UI, never used in a score or a threshold, say, a slow `poison`). The fixed list of "in use" sites is `needs[]` ∪ `actions[].need` ∪ `influences[].source/target` ∪ `binding.thresholds[].need` ∪ `rates.keys()`.             | Error / Warning      | **🆕 v0.1.5 (Q-S30)**; relaxed in Q-S41; thresholds added in Q-S49; rates added in Q-S57
-+ **A039**: A Warning for two thresholds sitting close together (Q-S47, Stage 2). Two thresholds, on the same Need, with `trigger_threshold` values **at, or within, `1.0f`** of each other, show a Warning, so the writer can say whether this was truly meant. (v0.1.5, Q-S122, `<=` with both ends counted: a pair at 78.0 and 79.0 — a gap of exactly 1.0 — also fires. Before Q-S122, the example code wrote a strict `<`, but the true sense of "within 1.0f" counts both ends.) The `1.0f` window sits on the safe side — well above the point where a merge folds two into one (Q-S47's own EPSILON, `0.01f`), well below the gap a writer, in real use, tends to leave. A039 keeps a writer from, by accident, making two thresholds that are, in the type's own sense, apart, but, in real use, cannot be told apart (both firing within the same tick of the run).                                                                                                                                                                                                                                                                                                                                        | Warning              | **🆕 v0.1.5 (Q-S47)**
++ **A039**: A Warning for two thresholds sitting close together (Q-S47, Stage 2). Two thresholds, on the same Need, with `trigger_threshold` values **at, or within, `1.0f`** of each other, show a Warning, so the writer can say whether this was truly meant. (v0.1.5, Q-S122, `<=` with both ends counted: a pair at 78.0 and 79.0 — a gap of exactly 1.0 — also fires. Before Q-S122, the example code wrote a strict `<`, but the true sense of "within 1.0f" counts both ends.) The `1.0f` window sits on the safe side — well above the point where a merge folds two into one (Q-S47's own EPSILON, `0.01f`), well below the gap a writer, in real use, tends to leave. A039 keeps a writer from, by accident, making two thresholds that are, in the type's own sense, apart, but, in real use, cannot be told apart (both firing within the same tick of the run).                                                                                                                                                                                                                                                                                                                                        | Warning              | **🆕 v0.1.5 (Q-S47)** (v0.1.5, Q-S135) The check, as built, is `<= 1.0f + SIBLING_THRESHOLD_EPSILON`, with `SIBLING_THRESHOLD_EPSILON = 0.001f`, held in `Validator`. A `float` cannot hold every value: `2.4f - 1.4f` comes out a little above `1.0f`, and a plain `<= 1.0f` would let that pair go by, with no Warning.
 + **A040**: Composed `actions[].id` must be its own, alone, within a Persona (Q-S113, Stage 2). Before Q-S113, only A009 (`actions[].id` not empty) stood guard over this field — that each was its own, alone, was taken for granted, but never checked. An LLM's own writer, writing `[{id: "Flee", need: "fear"}, {id: "Flee", need: "hunger"}]`, would slip past Stage 1, and reach the Engine, where `_cached_action_triggers[action.id] = expanded;` (Q-S46) quietly writes over the first entry, with the second, with no word given. Even harder still, the debug API `GetActionScore("Flee")`, and any ask about behavior, fold onto one of the two, with no way to tell which; this breaks how `expanded_action_change` Bus messages are sent on. Stage 2, since Composer's own cascade can bring in a doubled name that a look at the Persona alone would miss (a Kind gives `Flee`; the Persona writes over a different act, also named `Flee`).                                                                                                                                                                                                                                                         | **Error**            | **🆕 v0.1.5 (Q-S113)**
 + **A041**: `sense_of_direction` of a Kind and of a Persona, where given, is in 0.0 to 1.0 (the master's word, 2026-11-14, for `modio`). **Stage 1 (raw, per-Persona/Kind)**, as A038 is for a tier: a number outside 0.0 to 1.0, or a value that is not a number, is an **Error**. A value left out is no fault: it is 0.5 where no Kind and no Persona gives it (§6.3).
 
@@ -2059,14 +2075,14 @@ The `fear ⇄ confidence` two-way influence is a cycle. The Validator finds it d
 
 ### 12.6 JSON Schema vs Validator: Roles
 
-**LLM-first design.** The JSON Schema covers types, structure, and value ranges. The LLM can read the schema, and give back a true, well-formed `animo.json`, straight away.
+**LLM-first design.** The JSON Schema covers types and structure. It does not check the range of a number: that is the work of the Validator alone (v0.1.5, Q-S108 + Q-S121). Each range is written, in words, in the `description` of its field, so the LLM still sees it. The LLM can read the schema, and give back a true, well-formed `animo.json`, straight away.
 
 ```mermaid
 flowchart LR
   JSON["animo.json"]
-  Schema["animo.schema.json<br/><b>type + structure + range</b><br/>minimum / maximum / pattern"]
-  Validator["Animo.Core.Validator<br/><b>checks on true sense</b><br/>cross-field<br/>a check for a cycle"]
-  JSON -->|"type / structure / range<br/>(LLM reads this)"| Schema
+  Schema["animo.schema.json<br/><b>type + structure</b><br/>pattern / enum / required"]
+  Validator["Animo.Core.Validator<br/><b>range + checks on true sense</b><br/>number ranges<br/>cross-field<br/>a check for a cycle"]
+  JSON -->|"type / structure<br/>(LLM reads this)"| Schema
   JSON -->|"a check of true sense, while running"| Validator
   style Schema fill:#e8f4f8,stroke:#0369a1
   style Validator fill:#fef3c7,stroke:#ca8a04
@@ -2076,13 +2092,15 @@ flowchart LR
 | ------------------------------------------------ | ------ | --------- |
 | Type (string / number / array)                   | ✅     | —         |
 | `additionalProperties: false`                    | ✅     | —         |
-| A range, of a number (0–100, 0.1–5.0)            | ✅     | —         |
+| A range, of a number (0–100, 0.1–5.0)            | —      | ✅        |
 | `pattern` (snake_case and the rest.)             | ✅     | —         |
 | A doubled entry, found                           | —      | ✅        |
 | Every reference holds true (`kind_ids` are real) | —      | ✅        |
 | Cross-field (A020a/b/c)                          | —      | ✅        |
 | A cycle, found (A025)                            | —      | ✅        |
 | Template expansion check                         | —      | ✅        |
+
+Why the range is not in the schema: a `minimum` or `maximum` there would stop a wrong value first, with a short, hard to read message, and the clear one from the Validator (A005 to A012, A028, A034, A038) would never be seen.
 
 ---
 
@@ -3714,7 +3732,7 @@ Affect into `ScenarioRunner`: holds `time` (a `float`) and `ev`
 | Member | What it does |
 | --- | --- |
 | `ScenarioRunner(Root root)` | builds a runner from the given Root |
-| `Run(agent_id, duration, delta_time = 0.1f, events = null, agent_id_override = null)` | gives back a `TraceResult`. `agent_id` is the template id, from the JSON. `events` is the list of timed Affects (v0.1.5). `agent_id_override` (Q-S42) gives a running-time, one-of-a-kind id; should this be left out, the runner makes its own, `$"{agent_id}_run_{_sequence++}"`, so many agents, run from the same template, never clash, at Store.Register (Q-S6). |
+| `Run(agent_id, duration, delta_time = 0.1f, events = null, agent_id_override = null)` | gives back a `TraceResult`. `agent_id` is the template id, from the JSON. `events` is the list of timed Affects (v0.1.5). `agent_id_override` (Q-S42) gives a running-time, one-of-a-kind id; should this be left out, the runner makes its own, `$"{agent_id}_run_{_sequence++}"`, so many agents, run from the same template, never clash, at Store.Register (Q-S6). An empty string for `agent_id_override` throws `ArgumentException`, right at the start (Q-S145): only `null` means "left out". |
 
 **`TraceResult`**:
 
