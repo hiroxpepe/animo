@@ -329,7 +329,7 @@ hand-sum had caught.
 
 | What broke                                    | Why                                                                                                                     | Put right by       |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| `place_curious` went exploring from the start | The influence `curiosity → loneliness` at `-0.3` took loneliness from 50 down to 32, and the pair's whole round with it | coefficient `-0.1` |
+| `place_curious` went exploring from the start | The influence `curiosity → loneliness` at `-0.3` took loneliness from 50 down to 39, and the pair's whole round with it | coefficient `-0.1` |
 | Four Stages never once showed at all          | `suppression` at Stage 4 was `0.7`, carried over from `goblin_scout`. A want cut down by 7 parts in 10 can never win    | Stage 4 `0.5`      |
 | Stage 2 and Stage 4 never rose fast enough    | Their rates were the slowest of the five (0.5 to 1.0), so over a minute they never reached where they could win         | rates 2.0 and 2.2  |
 

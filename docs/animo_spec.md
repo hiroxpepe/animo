@@ -1003,7 +1003,7 @@ flowchart LR
 1. **Build the graph of EDGES, each depending on another** (v0.1.5, Q-S24): one point, for each `Influence` (an Edge), in the composed `influences[]`. For every pair of edges, `e1` and `e2`, add the rule `e1 ≺ e2`, where `e1.target == e2.source` (that is: `e1` writes into the very Need that `e2` reads from). **This is NOT the same as a graph of Needs, depending on one another** — a Need's own graph runs `source → target`, which would give back an order for *working through* each Need; that order would group together every edge that shares one `source`, quietly breaking the LLM's own `influences[]` array order, across different sources. Q-S20 gave its word that the array's own order was the one key to a steady result; only a graph, built at the level of the Edge, keeps that word true.
 2. **A check for a cycle.** If the Edge's own graph holds a cycle, the Validator gives an **Error** (A025). The runtime never even starts. Note: a cycle, at the level of the Edge, is, in the math, the very same thing as a cycle at the level of the Need (a cycle in the Edge's own half-order is the same as a cycle in the Need's own source→target graph), so A025's own two-stage check (Q-S17) still fires right, no matter which way it is put.
 3. **A steady sort, by depending-on, over the edges** (v0.1.5, Q-S20 + Q-S24): holds to every `e1 ≺ e2` rule, AND, for two edges with no tie of depending on each other, keeps the order the *composed* `influences[]` was given, in §7.3. That composed order itself keeps the Persona's own order first (Q-S19/S20), so the LLM's own, written order is the one, steady way to break a tie, between two edges with no other tie between them.
-4. **One pass, alone, works through them**, in that order — one `_effective_needs[target] += coefficient * _effective_needs[source]`, for each edge, in the order the sort gave.
+4. **One pass, alone, works through them**, in that order — for each edge, in the order the sort gave: `_effective_needs[target] += coefficient * intensity * _effective_needs[source]`, where `intensity` is `_effective_needs[source] / 100`. So an influence is weak while its source is low, and strong once it is high (the numbers are in §18.2).
 5. **Held within [0, 100], right after each Edge** (the next part below).
 
 ```mermaid
@@ -2761,6 +2761,15 @@ A quick reference for the LLM when editing `animo.json`.
 | ±0.7  | strong      | "heavily affects"  |
 | ±0.9  | very strong | "almost dominates" |
 | ±1.0  | max         | "fully dependent"  |
+
+These hold where the source Need is high. The influence also falls with the source itself (`coefficient × source ÷ 100 × source`, §8.6.2), so a low source does nearly nothing. With a coefficient of `1.0`:
+
+| Source Need | What goes to the target |
+| ----------- | ----------------------- |
+| 20          | 4                       |
+| 50          | 25                      |
+| 80          | 64                      |
+| 100         | 100                     |
 
 ### 18.3 rate Sense Values (for delta_time = 1 second)
 

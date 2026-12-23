@@ -90,5 +90,39 @@ namespace Animo.Tests.EditMode.EngineTests {
             Assert.That(e.GetNeed("confidence"), Is.GreaterThanOrEqualTo(0f),
                 "Step 2: clamp after each edge must keep values ≥ 0.");
         }
+
+        [TestCase(20f, 1.0f, 4f)]
+        [TestCase(50f, 1.0f, 25f)]
+        [TestCase(80f, 1.0f, 64f)]
+        [TestCase(100f, 1.0f, 100f)]
+        [TestCase(50f, 0.5f, 12.5f)]
+        [TestCase(0f, 1.0f, 0f)]
+        public void Case06_TheSum_IsCoefficientTimesStrengthTimesValue(float source, float coefficient, float rise) {
+            // Spec §8.6.2 and §18.2: weak while the source is low, strong once it is high.
+            var p = new Persona { agent_id = "a",
+                needs = NeedsOf(("fear", source), ("anger", 0f)),
+                influences = new List<Influence> { InfluenceOf(source: "fear", target: "anger", coefficient: coefficient) },
+                actions = new List<Action> { ActionOf("Sulk", "anger", 2) }
+            };
+            var e = new Engine(p);
+            e.Live(delta_time: 0f);
+            Assert.That(e.GetNeed("anger"), Is.EqualTo(rise).Within(0.001f));
+            Assert.That(e.GetBaseNeed("anger"), Is.EqualTo(0f));
+        }
+
+        [Test] public void Case07_AChain_ReadsTheRaisedValue_NotTheBaseOne() {
+            // A = 80. B = 10 + 0.8 x 80 = 74. C = 10 + 0.74 x 74 = 64.76.
+            var p = new Persona { agent_id = "a",
+                needs = NeedsOf(("a_need", 80f), ("b_need", 10f), ("c_need", 10f)),
+                influences = new List<Influence> {
+                    InfluenceOf(source: "a_need", target: "b_need", coefficient: 1.0f),
+                    InfluenceOf(source: "b_need", target: "c_need", coefficient: 1.0f) },
+                actions = new List<Action> { ActionOf("Sulk", "c_need", 2) }
+            };
+            var e = new Engine(p);
+            e.Live(delta_time: 0f);
+            Assert.That(e.GetNeed("b_need"), Is.EqualTo(74f).Within(0.001f));
+            Assert.That(e.GetNeed("c_need"), Is.EqualTo(64.76f).Within(0.001f));
+        }
     }
 }
