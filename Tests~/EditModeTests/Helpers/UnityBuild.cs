@@ -45,7 +45,12 @@ namespace Animo.Tests.EditMode.Helpers {
                     public static void LogError(object message) => Lines.Add(""Error "" + message);
                 }
             }
-            namespace Germio { public class Bus { public void Publish(string signal_id) { } } }
+            namespace Germio {
+                public class Bus {
+                    public readonly System.Collections.Generic.List<string> Published = new System.Collections.Generic.List<string>();
+                    public void Publish(string signal_id) => Published.Add(signal_id);
+                }
+            }
             namespace Germio.Systems { public class StandIn { } }";
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -104,6 +109,22 @@ namespace Animo.Tests.EditMode.Helpers {
         public object TextAsset(string text) => Activator.CreateInstance(typeOf("UnityEngine.TextAsset"), text)!;
 
         public object Bus() => Activator.CreateInstance(typeOf("Germio.Bus"))!;
+
+        /// <summary>Each signal this Bus was given, in order.</summary>
+        public static List<string> Published(object bus) =>
+            (List<string>) bus.GetType().GetField("Published")!.GetValue(bus)!;
+
+        /// <summary>Runs the Update of a component, as each frame of Unity does (0.1 seconds for each).</summary>
+        public static void Update(object component, int frames = 1) {
+            var update = component.GetType().GetMethod("Update", BindingFlags.NonPublic | BindingFlags.Instance)!;
+            for (int i = 0; i < frames; i++) update.Invoke(component, null);
+        }
+
+        /// <summary>Holds the behavior of an Agent, through its own Engine.</summary>
+        public void Lock(object agent, float duration, string mode) {
+            object engine = agent.GetType().GetField("_engine", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(agent)!;
+            engine.GetType().GetMethod("Lock")!.Invoke(engine, new[] { duration, Enum.Parse(typeOf("Animo.Core.LockMode"), mode) });
+        }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // private Methods [verb]

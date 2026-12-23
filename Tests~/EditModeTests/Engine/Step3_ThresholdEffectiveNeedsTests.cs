@@ -19,17 +19,14 @@ namespace Animo.Tests.EditMode.EngineTests {
     /// signal — the Action layer (already on _effective_needs) saw the
     /// rise but the Threshold layer did not.
     ///
-    /// Direct Bus-publish observation requires a MockBus injection
-    /// point on Engine ctor (Phase 3 follow-up). Here we pin the
-    /// preconditions the Engine implementation must satisfy:
+    /// What the Engine must do:
     ///   - Engine constructs without throwing on a fixture with both
     ///     an Influence and a Threshold targeting the same Need
     ///   - Affect(frustration, +X) followed by Live(delta_time) does NOT throw
     ///   - GetNeed("anger") reads back the BASE Need (= 0), confirming
     ///     that the Influence does NOT mutate the base — only the
     ///     effective array, which Q-S23 makes Threshold observe.
-    /// A Phase 3 test with MockBus injection will assert that
-    /// "animo_a_anger_burst" was actually published.
+    ///   - "animo_a_anger_burst" goes out once, by OnSignaled
     /// </summary>
     /// <author>h.adachi (STUDIO MeowToon)</author>
     [TestFixture]
@@ -54,6 +51,8 @@ namespace Animo.Tests.EditMode.EngineTests {
                 }
             };
             Engine engine = new Engine(persona: p);
+            var signals = new List<string>();
+            engine.OnSignaled += signal => signals.Add(signal);
             Assert.That(engine.GetNeed(need: "frustration"), Is.EqualTo(expected: 0f),
                 "precondition: base frustration starts at 0");
             Assert.That(engine.GetNeed(need: "anger"), Is.EqualTo(expected: 0f),
@@ -63,11 +62,12 @@ namespace Animo.Tests.EditMode.EngineTests {
             Assert.DoesNotThrow(code: () => engine.Live(delta_time: 0.016f));
 
             // Frame 1: pump frustration so cascade should lift eff_anger > 70.
-            engine.Affect(need: "frustration", delta: +80f);
+            engine.Affect(need: "frustration", delta: +90f); // lifts anger to 81: 1.0 x (90 / 100) x 90
             Assert.DoesNotThrow(code: () => engine.Live(delta_time: 0.016f),
                 "Q-S23: Engine must construct + run with both Influence and Threshold " +
-                "targeting the same Need without throwing — base for the Phase 3 MockBus " +
-                "assertion that 'animo_a_anger_burst' is actually published.");
+                "targeting the same Need without throwing.");
+            Assert.That(signals, Is.EqualTo(new[] { "animo_a_anger_burst", "animo_a_Sulk" }),
+                "Q-S23: the rise that comes by Influence alone must fire the Threshold.");
 
             // The base _needs[anger] must remain at 0: Influence writes only
             // to _effective_needs (§9.6.5). Q-S23's contract is that Step 3
@@ -87,7 +87,7 @@ namespace Animo.Tests.EditMode.EngineTests {
                 "Q-S23 implementation contract: Influence cascade does NOT mutate the base " +
                 "_needs[anger]. The cascade-driven rise lives in _effective_needs only, which " +
                 "is exactly why Threshold must read the effective array (Q-S23 fix) to see the " +
-                "rise. A Phase 3 MockBus test will assert that the Threshold actually fired.");
+                "rise.");
         }
     }
 }

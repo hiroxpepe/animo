@@ -7,7 +7,7 @@ change in as a commit.
 <!-- format: v1 | fields: status, id, title, phase -->
 
 + [ ] TASK-002 [PHASE-XX]: Let a persona give a display name for a need or action
-+ [ ] TASK-003 [PHASE-XX]: Add a MockBus to check a Lock-time Bus.Publish direct
++ [x] TASK-003 [PHASE-XX]: Add a MockBus to check a Lock-time Bus.Publish direct
 + [x] TASK-004 [PHASE-04]: Move the true engine to netstandard2.1, for real Unity use
 + [xx] TASK-005 [PHASE-04]: Write a spec for the adapter layer — moved out, to modio
 + [xx] TASK-006 [PHASE-04]: Put that spec through a G review — moved out, to modio
@@ -57,15 +57,9 @@ the monitor. See `docs/live_monitor_spec.md` for the full picture.
 
 ### TASK-003
 
-During a Lock, `Step3_ThresholdEffectiveNeedsTests.cs` and
-`LockEdgeCaseTests.cs` check that a need's own value still moves (an
-indirect sign that the engine's inner steps are still running), but
-neither checks straight that `Bus.Publish` truly fires a threshold
-event during that Lock. A direct check needs a `MockBus` put into
-the `Engine` at test time, which was filed during Phase 2 as a Phase
-3 follow-up and is still open now that Phase 3 is done. Add the
-`MockBus` injection point, then add the direct assertion these two
-test files already point to in their own comments.
+Done on 2026-12-23. `Tests~/EditModeTests/Engine/LockBusPublishTests.cs` runs a true `Agent`, from its Update to the Bus, and checks in a Hard lock and in a Soft lock: a Threshold goes out once; it goes out again only after the Need comes down to its reset line; and a change of behavior waits till the lock ends. 1,000 signals in a lock make 0 bytes.
+
+The Engine was right, and its code was not changed. No way in for a `MockBus` was put into the `Engine`: `Helpers/UnityBuild.cs` gives the `Agent` a stand-in `Bus`. To see that the tests can fail, the Engine was broken in two ways on purpose (no Threshold check in a lock; a switch in a lock), and they turned Red each time.
 
 ### TASK-004
 

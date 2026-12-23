@@ -19,7 +19,7 @@ State on 2026-12-23, checked against the code.
 | --- | --- | --- |
 | 1 | Phases | `PHASE-01` to `PHASE-04` are done; `PHASE-05` is in progress: the joining up to a real game is `modio`'s `TASK-015`, and what `animo` still owes is under "Next move" |
 | 2 | The engine | `Scripts/Animo.csproj` is `netstandard2.1` with `LangVersion` 12 and builds clean (`TASK-004`, done) |
-| 3 | The tests | 874 in `Tests~/EditModeTests` and 5 in `Tests~/MiniUnity.SelfTests`, all pass |
+| 3 | The tests | 881 in `Tests~/EditModeTests` and 5 in `Tests~/MiniUnity.SelfTests`, all pass |
 
 ## What holds the parts to one another
 
@@ -52,15 +52,14 @@ enough for all three.
 
 ## Next move
 
-There are 8 open tasks, all in `PHASE-XX` (see `TASKLIST.md`; it sets no order).
+There are 7 open tasks, all in `PHASE-XX` (see `TASKLIST.md`; it sets no order).
 
 | # | Task | What it waits for |
 | --- | --- | --- |
-| 1 | `TASK-003`, a direct check of `Bus.Publish` in a Lock | nothing; `Helpers/UnityBuild.cs` can now run an `Agent` with a stand-in `Bus` |
-| 2 | `TASK-014` to `017`, a Restore from a Snapshot (one group) | two words of the master, in the notes of `TASK-014` and `TASK-015` |
-| 3 | `TASK-002`, a display name for a need or an action | the master, on the shape of the field |
-| 4 | `TASK-021`, a third persona with `fear` and `frustration` | the step in the game that asks for it |
-| 5 | `TASK-012`, a long run in the true Unity | a real need for it; it is not owed |
+| 1 | `TASK-014` to `017`, a Restore from a Snapshot (one group) | two words of the master, in the notes of `TASK-014` and `TASK-015` |
+| 2 | `TASK-002`, a display name for a need or an action | the master, on the shape of the field |
+| 3 | `TASK-021`, a third persona with `fear` and `frustration` | the step in the game that asks for it |
+| 4 | `TASK-012`, a long run in the true Unity | a real need for it; it is not owed |
 
 **For `modio`:** the sense of direction is built (`TASK-027`). Read it
 from `Engine.SenseOfDirection` (0.0 to 1.0, set once at the start, with

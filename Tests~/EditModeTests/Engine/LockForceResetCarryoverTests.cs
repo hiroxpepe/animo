@@ -19,8 +19,8 @@ namespace Animo.Tests.EditMode.EngineTests {
     ///
     /// These tests pin the *observable* contract: after Lock + emergency
     /// Affect + Unlock, the engine switches behavior on the next Live as if
-    /// commitment.bonus had been zeroed for that frame. Direct observation
-    /// of `_force_reset_pending` requires Phase 3's MockBus injection.
+    /// commitment.bonus had been zeroed for that frame. `_force_reset_pending`
+    /// itself is private, and is seen only by what it does.
     /// </summary>
     /// <author>h.adachi (STUDIO MeowToon)</author>
     [TestFixture]

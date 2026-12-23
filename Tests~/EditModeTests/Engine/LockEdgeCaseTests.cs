@@ -150,10 +150,8 @@ namespace Animo.Tests.EditMode.EngineTests {
         [Test] public void Case09_HardLock_NeedsContinueToUpdate() {
             // Q-S2: During Hard Lock, Steps 1-4 still run. Need values must
             // continue to update — verifiable through the v0.1.5 GetNeed API.
-            // (Bus.Publish of A031-style threshold events during Lock requires
-            // a MockBus injection point on Engine, which is filed as a Phase 3
-            // testability follow-up; this test pins the Need-update contract,
-            // which is the necessary precondition for Threshold to fire at all.)
+            // (That the Threshold then goes out on the Bus is checked in
+            // LockBusPublishTests.)
             Engine e = MakeEngine();
             e.Live(delta_time: 0.016f);
             e.Lock(duration: 5f, mode: LockMode.Hard);
