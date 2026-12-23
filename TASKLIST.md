@@ -23,7 +23,7 @@ change in as a commit.
 + [ ] TASK-016 [PHASE-XX]: Turn down a Snapshot whose Needs do not match
 + [ ] TASK-017 [PHASE-XX]: Make no garbage on a Restore, the same bar as Live
 + [x] TASK-018 [PHASE-XX]: Point the contract tests at where the source files truly sit
-+ [ ] TASK-019 [PHASE-XX]: Bring shiori and tanukichi up to the design spec
++ [x] TASK-019 [PHASE-XX]: Bring shiori and tanukichi up to the design spec
 + [x] TASK-020 [PHASE-XX]: Run goblin_scout for a whole minute, and make all five show
 + [ ] TASK-021 [PHASE-XX]: Note that the first game's own plan asks for Needs the pair does not hold
 + [x] TASK-025 [PHASE-XX]: Put the long roadmap into Basic English
@@ -273,17 +273,9 @@ quietly, long enough that they read as part of the furniture.
 
 ### TASK-019
 
-`examples/shiori.json` and `examples/tanukichi.json` hold the older
-forms of those two: the ones with `idle` as a Need, and Stages left
-empty (see `docs/persona_design_spec.md` §1).
+Done on 2026-12-23, tests first (8 of the new tests were Red before the change). `examples/shiori.json` and `examples/tanukichi.json` hold the numbers of `docs/persona_design_spec.md` §6, as they are: `idle` is out, and each of the five Stages has its Need. Run for a minute, both show every one of the five in each run.
 
-**Both are wanted, and neither is to be taken away.** They are the
-worked examples the spec itself leans on — a reader who wants to see
-how a persona is built reads them.
-
-What is owed is that they be brought up to §6: `idle` out, all five
-Stages filled, and — as TASK-013 showed — **run for a whole minute,
-not weighed at t=0 alone.**
+The tests are in `Tests~/EditModeTests/Integration/SampleCharactersEndToEndTests.cs`. The run of a minute is one shared part, `Tests~/EditModeTests/Helpers/MinuteRun.cs`, and the goblin sample uses it too.
 
 ### TASK-020
 

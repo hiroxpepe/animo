@@ -62,7 +62,7 @@ row a true Need/Action pair, held to one Maslow Stage:
 | 3     | `loneliness` (alone)  | `Socialize` (go be near someone) |
 | 5     | `idle` (with no want) | `Patrol` (wander around)         |
 
-### `shiori` (`examples/shiori.json`)
+### `shiori` (its old form; `examples/shiori.json` holds the form of §6 since 2026-12-23)
 
 | Stage | Need (sense)                | Action (sense)                      |
 | ----- | --------------------------- | ----------------------------------- |
@@ -72,7 +72,7 @@ row a true Need/Action pair, held to one Maslow Stage:
 | 4     | `longing` (want to be seen) | `Demand` (ask for it, straight out) |
 | 5     | `idle` (with no want)       | `Daydream` (think of other things)  |
 
-### `tanukichi` (`examples/tanukichi.json`)
+### `tanukichi` (its old form; `examples/tanukichi.json` holds the form of §6 since 2026-12-23)
 
 | Stage | Need (sense)               | Action (sense)                   |
 | ----- | -------------------------- | -------------------------------- |
@@ -181,6 +181,11 @@ less firm than a survival-driven goblin).
 **`agent_id`:** `shiori_v2`. **`kind_id`:** `heroine_v2` (held apart
 from the older `heroine` kind, `docs/animo_spec.md` §19.3).
 
+**Built on 2026-12-23** in `examples/shiori.json`, with every number above
+as it is, under the names the file had (`shiori`, `heroine`). Run for a
+minute, where a deed held for 5 seconds quiets its own Need by 30, 40 or
+50, all five show in each of the 3 runs.
+
 ### `tanukichi`, made new again
 
 A plan talk with Master, based on the Animal Crossing character
@@ -204,6 +209,10 @@ true, easy-going small-store owner holds to nothing firmly for long).
 (`reliance`) — "worry over trade" against "wanting to be leaned on by
 the village" truly compete.
 **`agent_id`:** `tanukichi_v2`. **`kind_id`:** `villager_v2`.
+
+**Built on 2026-12-23** in `examples/tanukichi.json`, with every number
+above as it is, under the names the file had (`tanukichi`, `villager`).
+Run the same way as `shiori`, all five show in each of the 3 runs.
 
 ---
 

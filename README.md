@@ -294,8 +294,8 @@ personas live under `examples/`:
 | No. | Sample | Style |
 | --- | --- | --- |
 | 1 | `goblin_scout.json` | a monster; more than one kind (`goblin` + `scout`) |
-| 2 | `tanukichi.json` | an NPC; a three-kind cascade |
-| 3 | `shiori.json` | a heroine; its own Needs (`anger`, `longing`, `jealousy`) |
+| 2 | `tanukichi.json` | an NPC who runs a small store; one Need for each of the five stages |
+| 3 | `shiori.json` | a quiet heroine; its own Needs (`insecurity`, `longing`, `expression`) |
 | 4 | `poc_pair.json` | a pair of characters, for the proof of concept with a real game |
 
 ---
