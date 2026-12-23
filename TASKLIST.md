@@ -211,7 +211,19 @@ Add `Restore(EngineSnapshot)`, its own other half.
 **Test first:** take a Snapshot with `hunger` at 47.3, put every Need
 somewhere else, Restore, and `GetNeed("hunger")` gives back 47.3.
 
-**Read on 2026-11-14 (`Engine.cs`).** `Live` makes the effective needs and the action scores again from the base needs each time, so the base needs are the source. `GetNeed` gives the effective value and `GetBaseNeed` gives the base value. `Snapshot` holds both, and the scores. This task does not say whether the first test reads the base value or the effective value (a Restore does not run `Live`, so after it the effective value is still the old one), or whether a restored behavior gives the signal that a behavior changed (`_previous_behavior` is how a change is seen). The master decides these before the test is written.
+**Settled, the word of the master, 2026-12-23. One rule for the whole group (`TASK-014` to `017`): after a Restore, the Engine goes on just as it would have with no Snapshot and no Restore at all.** The build has not begun.
+
+| # | Part of the state | After a Restore | In `EngineSnapshot` today |
+| --- | --- | --- | --- |
+| 1 | the base Needs | as they were; the effective Needs are worked out again at once, so both `GetBaseNeed` and `GetNeed` read true with no `Live` in between | yes |
+| 2 | the behavior | goes on; it did not change, so no signal goes out | yes |
+| 3 | the lock: the time left, and Hard or Soft | as they were | no; to be put in |
+| 4 | for each Threshold, if its Need is over the line (`is_above`) | as it was; with no such mark the same signal goes out a second time, where the Need is between the reset line and the trigger line | no; to be put in |
+| 5 | the word to choose again with no bonus (`_force_reset_pending`) | as it was | no; to be put in |
+
+**The main test:** two Engines of one persona get the same Affects. One of them is put through a Snapshot, into JSON, back, and a Restore into a new Engine, part way. The behavior and the signals of the two are the same to the end. Do this at a time with no lock, in a lock, between the two lines of a Threshold, and right after an Affect with `force_reset`.
+
+A game that wants no lock in the next level calls `Unlock()` after the Restore. The new fields go to the page of the live monitor too, since it reads the same Snapshot; see that `Monitor/dashboard.html` still reads it.
 
 ### TASK-015
 
@@ -222,7 +234,7 @@ was under.
 **Test first:** Snapshot while locked, Restore, and `IsLocked` is
 true with `LockedBehavior` unchanged.
 
-**Read on 2026-11-14 (`Engine.cs`).** `IsLocked` is not kept: it is true while `_lock_remaining` is more than zero. `EngineSnapshot` holds `is_locked` and `locked_behavior` only. It does not hold the time that is left, or the lock mode (Hard or Soft). So a Restore cannot say how long the lock holds, or of what kind. The master decides: put the time left and the mode into `EngineSnapshot` and give them back as they were, or give back no lock.
+`IsLocked` is not kept: it is true while `_lock_remaining` is more than zero. So the time left and the mode go into `EngineSnapshot`, by the rule settled in `TASK-014` on 2026-12-23.
 
 ### TASK-016
 

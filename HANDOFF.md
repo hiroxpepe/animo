@@ -56,7 +56,7 @@ There are 7 open tasks, all in `PHASE-XX` (see `TASKLIST.md`; it sets no order).
 
 | # | Task | What it waits for |
 | --- | --- | --- |
-| 1 | `TASK-014` to `017`, a Restore from a Snapshot (one group) | two words of the master, in the notes of `TASK-014` and `TASK-015` |
+| 1 | `TASK-014` to `017`, a Restore from a Snapshot (one group; **do this first**) | the GO of the master to build; the rule is settled, in the notes of `TASK-014` |
 | 2 | `TASK-002`, a display name for a need or an action | the master, on the shape of the field |
 | 3 | `TASK-021`, a third persona with `fear` and `frustration` | the step in the game that asks for it |
 | 4 | `TASK-012`, a long run in the true Unity | a real need for it; it is not owed |
@@ -66,7 +66,16 @@ from `Engine.SenseOfDirection` (0.0 to 1.0, set once at the start, with
 no garbage), and a Need from `Engine.GetNeed`. `TASK-075` of `modio`
 waited for this.
 
+**Settled on 2026-12-23, and not to be opened again:** an influence is
+`coefficient × strength × value` (spec §8.6.2 and §18.2); a `0` in the JSON
+is a value given; and the four samples hold the forms of
+`docs/persona_design_spec.md` §6.
+
 Four points to make better are in `docs/audit/`; the master decides on each.
+
+One more, seen on 2026-12-23 and not yet put to the master: `Agent` gives a
+game no way to `Lock`, since it keeps its `Engine` private. `modio` is not
+held back by this, for it holds an `Engine` of its own (`EngineMind`).
 
 ## The old record of choices
 
