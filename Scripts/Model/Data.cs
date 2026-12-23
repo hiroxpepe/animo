@@ -40,6 +40,9 @@ namespace Animo.Model {
         // populated field is `tier` for genre-custom Needs joining
         // Maslow suppression. Keyed by Need name.
         public Dictionary<string, NeedMeta>? needs_meta { get; set; }
+
+        /// <summary>The sense of direction, 0.0 to 1.0. Null where it is left out (§6.3).</summary>
+        public float? sense_of_direction { get; set; }
     }
 
     /// <summary>Individual agent definition. Inherits via kind_ids.</summary>
@@ -59,6 +62,9 @@ namespace Animo.Model {
         public Commitment? commitment { get; set; }
         public Binding? binding { get; set; }
         public Dictionary<string, NeedMeta>? needs_meta { get; set; }
+
+        /// <summary>The sense of direction, 0.0 to 1.0. Null where it is left out (§6.3).</summary>
+        public float? sense_of_direction { get; set; }
 
         /// <summary>
         /// (§16.3.4 Pre-cache Principle) Topo-sorted edge order produced by
@@ -104,6 +110,7 @@ namespace Animo.Model {
                 agent_id     = this.agent_id,
                 persona_name = this.persona_name,
                 kind_ids     = this.kind_ids != null ? new List<string>(this.kind_ids) : null,
+                sense_of_direction = this.sense_of_direction,
             };
 
             // Needs: copy the values dictionary

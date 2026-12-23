@@ -36,6 +36,7 @@ namespace Animo.Core {
         // Fields
 
         readonly Persona _persona;
+        readonly float   _sense_of_direction;  // read once in the ctor, so a read makes no garbage
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // Pre-allocated hot-path arrays (§16.4)
@@ -86,6 +87,7 @@ namespace Animo.Core {
 
         public Engine(Persona persona) {
             _persona = persona;
+            _sense_of_direction = persona.sense_of_direction ?? Const.DEFAULT_SENSE_OF_DIRECTION;
 
             // ── PHASE A (Q-S27): build _need_index ────────────────────────
             _need_index = new Dictionary<string, int>();
@@ -191,6 +193,10 @@ namespace Animo.Core {
 
         public string AgentID => _persona.agent_id ?? "";
         public string Behavior   => _current_behavior;
+
+        /// <summary>The sense of direction of the composed Persona, 0.0 to 1.0. Fixed at the start.</summary>
+        public float  SenseOfDirection => _sense_of_direction;
+
         public bool   IsLocked   => _lock_remaining > 0f;  // Q-S126: computed property
         public string LockedBehavior =>
             (_locked_behavior_index >= 0 && _persona.actions != null &&

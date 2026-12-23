@@ -189,6 +189,11 @@
       }
     },
 
+    "sense_of_direction": {
+      "type": "number",
+      "description": "(v1.5) Sense of direction of a character, on a Kind and on a Persona. Spec range [0.0, 1.0] (A041) is enforced by the C# Validator. See `need_value` description for rationale. May be left out; the last one given wins, and 0.5 is used where none gives it. Modio reads it."
+    },
+
     "kind": {
       "type": "object",
       "description": "Kind = a reusable Persona slice. Kinds are referenced by Persona.kind_ids and merged via Composer (A011a, A019, A032).",
@@ -203,7 +208,8 @@
         "actions":     { "type": "array", "items": { "$ref": "#/definitions/action" } },
         "commitment":  { "$ref": "#/definitions/commitment" },
         "binding":     { "$ref": "#/definitions/binding" },
-        "needs_meta":  { "$ref": "#/definitions/needs_meta_map" }
+        "needs_meta":  { "$ref": "#/definitions/needs_meta_map" },
+        "sense_of_direction": { "$ref": "#/definitions/sense_of_direction" }
       }
     },
 
@@ -222,7 +228,8 @@
         "actions":     { "type": "array", "items": { "$ref": "#/definitions/action" } },
         "commitment":  { "$ref": "#/definitions/commitment" },
         "binding":     { "$ref": "#/definitions/binding" },
-        "needs_meta":  { "$ref": "#/definitions/needs_meta_map" }
+        "needs_meta":  { "$ref": "#/definitions/needs_meta_map" },
+        "sense_of_direction": { "$ref": "#/definitions/sense_of_direction" }
       }
     }
   }

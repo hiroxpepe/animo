@@ -42,7 +42,7 @@ reference for the build.
 9. [Composer Responsibility and Deep Copy](#9-composer-responsibility-and-deep-copy)
 10. [Store API](#10-store-api)
 11. [Binding Behavior](#11-binding-behavior)
-12. [Validator Rules A000–A039](#12-validator-rules-a000a039)
+12. [Validator Rules A000–A041](#12-validator-rules-a000a041)
 13. [Animo.Const Domain Constants](#13-animoconst-domain-constants)
 14. [Coding Conventions](#14-coding-conventions)
 15. [Performance Design](#15-performance-design)
@@ -193,7 +193,7 @@ flowchart TB
     direction LR
     CC["Composer<br/>(internal)<br/>deep copy"]
     CE["Engine<br/>holding back, worked out live"]
-    CV["Validator<br/>A000-A032"]
+    CV["Validator<br/>A000-A041"]
   end
 
   subgraph Runtime["🎮 Animo (Unity)"]
@@ -371,7 +371,7 @@ classDiagram
 | `Animo.Model` | `Threshold`      | a two-stage point that fires a signal                                                | public         |
 | `Animo.Core`  | `Composer`       | puts a Kind together with a Persona (with a deep copy)                               | **internal**   |
 | `Animo.Core`  | `Engine`         | the AI's own math (holding tiers back, live, plus Lock)                              | public         |
-| `Animo.Core`  | `Validator`      | checks animo.json (A000–A039)                                                        | public         |
+| `Animo.Core`  | `Validator`      | checks animo.json (A000–A041)                                                        | public         |
 | `Animo.Core`  | `LockMode`       | an enum: Hard / Soft (v0.1.4)                                                        | public         |
 | `Animo`       | `Agent`          | a MonoBehaviour holder (keeps its own template cache)                                | public         |
 | `Animo`       | `Store`          | the one place every Agent is kept (a singleton)                                      | public         |
@@ -1849,7 +1849,7 @@ flowchart TB
 
 ---
 
-## 12. Validator Rules A000–A039
+## 12. Validator Rules A000–A041
 
 ### 12.1 Full Rule List
 
@@ -1932,7 +1932,7 @@ flowchart TB
   P5["A020a/b/c cross-field<br/>(Kind × Persona)"]
   P6["A022-A029 action / commitment / threshold (raw)"]
   P7["A025 cycle (raw, early-warning)"]
-  P8["A030-A034 v0.1.4 / v0.1.5 rules"]
+  P8["A030-A034 v0.1.4 / v0.1.5 rules<br/>A041 sense_of_direction (v1.5)"]
   Compose["Composer.Compose(...)<br/>(per Persona)"]
   P9a["Stage 2: A025 cycle (composed influences)<br/>(v0.1.5, Q-S17)"]
   P9b["Stage 2: A036 composed actions[] non-empty<br/>(v0.1.5, Q-S18)"]
@@ -1999,7 +1999,7 @@ Error before Engine ever starts.
 
 | Member | What it does |
 | --- | --- |
-| `Validate(Root root)` | Stage 1 — works on the raw Root. Runs A000-A034 and A038. |
+| `Validate(Root root)` | Stage 1 — works on the raw Root. Runs A000-A034, A038, and A041. |
 | `ValidateStage2(Persona composed)` | Stage 2 — works on the composed Persona. Runs A019 (a check for a spelling mistake, against the composed needs_meta — Q-S39), A025 (a cycle, once composed), A035 (after fill-in, trigger>reset), A036 (composed actions[] holds something), A037 (more-than-one-edge, same target — Warning), A038's "needs_meta, with nothing pointing to it" check (Q-S41 + Q-S49 + Q-S57), A039 (a Warning, for two thresholds sitting close together — Q-S47), and A040 (composed actions[].id staying its own, alone — Q-S113, Error). A038's own tier-out-of-range stays a Stage 1 Error. Called by `PersonaCache.GetComposed` (Q-S29), and merged into the Initialize-time ValidationResult. |
 
 **`ValidationResult`**:
@@ -2162,6 +2162,8 @@ while the game runs.
 | `IDLE_TIER` | `5` | the tier the `idle` Need sits at |
 | `DEFAULT_RESET_OFFSET` | `5.0f` | the gap Composer fills in, for a left-out `reset_threshold` |
 | `DEFAULT_COMMITMENT_BONUS` | `0.0f` | the default, where `commitment.bonus` is left out |
+| `MIN_SENSE_OF_DIRECTION` / `MAX_SENSE_OF_DIRECTION` | `0.0f` / `1.0f` | the range `sense_of_direction` may take (A041) |
+| `DEFAULT_SENSE_OF_DIRECTION` | `0.5f` | the default, where no Kind and no Persona gives `sense_of_direction` |
 | `COMMITMENT_BONUS_WARN_THRESHOLD` | `30.0f` | A028 fires a Warning, past this |
 | `LOCK_DURATION_WARN_THRESHOLD` | `30.0f` | A031 fires a Warning, past this |
 | `LOCK_DURATION_MAX` | `600.0f` (10 minutes) | the hard, top limit on a Lock's own duration |
@@ -2595,7 +2597,7 @@ animo/
 │  ├─ Core/
 │  │  ├─ Composer.cs                 ← Animo.Core.Composer (deep copy, internal; Q-S85 first-occurrence-wins)
 │  │  ├─ Engine.cs                   ← Animo.Core.Engine (dynamic suppression + Lock + Q-S86 Step3 zero-overhead)
-│  │  └─ Validator.cs                ← Animo.Core.Validator (A000-A040; Q-S71 ValidateStage2 + Q-S72 Merge)
+│  │  └─ Validator.cs                ← Animo.Core.Validator (A000-A041; Q-S71 ValidateStage2 + Q-S72 Merge)
 │  ├─ Model/
 │  │  └─ Data.cs                     ← all Animo.Model classes (incl. Q-S64 DeepCopy)
 │  └─ Tools/                         ← (Q-S82) under Scripts/
@@ -2923,7 +2925,7 @@ sequenceDiagram
   Dev->>LLM: make the goblin more timid
   Note over LLM: reads cheat sheet
   LLM->>JSON: edits kinds[goblin].rates.fear
-  JSON->>Val: validate (A000-A032)
+  JSON->>Val: validate (A000-A041)
   alt no errors
     Val-->>JSON: ✅ Pass
     JSON->>Game: hot-reload

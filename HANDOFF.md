@@ -13,13 +13,13 @@ begins there.**
 
 ## Where things stand
 
-State on 2026-11-07, checked against the code.
+State on 2026-12-23, checked against the code.
 
 | # | Part | State |
 | --- | --- | --- |
 | 1 | Phases | `PHASE-01` to `PHASE-04` are done; `PHASE-05` is in progress: the joining up to a real game is `modio`'s `TASK-015`, and what `animo` still owes are the persona tasks |
 | 2 | The engine | `Scripts/Animo.csproj` is `netstandard2.1` with `LangVersion` 12 and builds clean (`TASK-004`, done) |
-| 3 | The tests | 605 in `Tests~/EditModeTests` and 5 in `Tests~/MiniUnity.SelfTests`, all pass |
+| 3 | The tests | 626 in `Tests~/EditModeTests` and 5 in `Tests~/MiniUnity.SelfTests`, all pass |
 
 ## Next move
 

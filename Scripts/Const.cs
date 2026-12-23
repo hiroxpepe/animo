@@ -37,6 +37,9 @@ namespace Animo {
         public const float DEFAULT_COMMITMENT_BONUS = 0.0f;
         public const float MIN_COMMITMENT_BONUS = 0.0f;
         public const float MAX_COMMITMENT_BONUS = 50.0f;
+        public const float MIN_SENSE_OF_DIRECTION = 0.0f;
+        public const float MAX_SENSE_OF_DIRECTION = 1.0f;
+        public const float DEFAULT_SENSE_OF_DIRECTION = 0.5f;
         public const float COMMITMENT_BONUS_WARN_THRESHOLD = 30.0f;
         public const float LOCK_DURATION_WARN_THRESHOLD = 30.0f;
         public const float LOCK_DURATION_MAX = 600.0f;

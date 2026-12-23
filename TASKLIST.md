@@ -28,6 +28,7 @@ change in as a commit.
 + [ ] TASK-021 [PHASE-XX]: Note that the first game's own plan asks for Needs the pair does not hold
 + [x] TASK-025 [PHASE-XX]: Put the long roadmap into Basic English
 + [x] TASK-026 [PHASE-XX]: Put the papers on the state, the changes, the measures, and the monitor into Basic English
++ [x] TASK-027 [PHASE-XX]: Build the sense of direction of a kind and a persona, for modio to read
 
 ## Detail
 
@@ -340,3 +341,9 @@ plan can see it, so no one later tries to bend the pair into it.
 ### TASK-026
 
 `docs/state_of_animo_v0.3.0.md`, `CHANGELOG.md`, `docs/benchmarks_v0.3.0.md`, `docs/live_monitor_spec.md` and `README.md` pass the Basic English check and the Markdown check. Done on 2026-12-23, with no new word in `draft_words.md`.
+
+### TASK-027
+
+`sense_of_direction` (0.0 to 1.0) was in `docs/animo_spec.md` from 2026-11-14 (§6.3, §7.2, §8.1, rule `A041`), and not in the code. `TASK-075` of `modio` waits for it. Done on 2026-12-23, tests first (18 of the new tests were Red before the build).
+
+What is built: `sense_of_direction` on `Kind` and `Persona` in `Scripts/Model/Data.cs`, null where it is left out; the cascade in `Scripts/Core/Composer.cs` (the last one given wins, and 0.5 where none gives it); rule `A041` in `Scripts/Core/Validator.cs`; `Schemas/animo.schema.json`; and `Engine.SenseOfDirection`, read only, set once at the start, with 0 bytes made by a read. The tests are `SenseOfDirectionCascadeTests`, `A041_SenseOfDirectionRangeTests`, and `SenseOfDirectionTests`.

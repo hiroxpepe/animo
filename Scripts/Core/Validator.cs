@@ -47,7 +47,7 @@ namespace Animo.Core {
     [Serializable]
     public class ValidationResult {
         // (Q-S138) O(1) backing lists. O(1) per query for has_errors, errors, warnings, infos.
-        // (Q-S119) Validator implements full A000-A040 rule set.
+        // (Q-S119) Validator implements full A000-A041 rule set.
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // Fields
@@ -104,7 +104,7 @@ namespace Animo.Core {
     ///////////////////////////////////////////////////////////////////////////////////////////////////
     // public Classes
 
-    /// <summary>animo.json validator implementing rules A000–A040.</summary>
+    /// <summary>animo.json validator implementing rules A000–A041.</summary>
     /// <author>h.adachi (STUDIO MeowToon)</author>
     public static class Validator {
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -301,6 +301,7 @@ namespace Animo.Core {
             if (kind.commitment != null)  validateCommitment(commitment: kind.commitment, path: $"{kind_path}.commitment", emit: emit);
             if (kind.binding != null)     validateBinding(binding: kind.binding, path: $"{kind_path}.binding", emit: emit);
             if (kind.needs_meta != null)  validateNeedsMeta(meta: kind.needs_meta, path: $"{kind_path}.needs_meta", emit: emit);
+            validateSenseOfDirection(value: kind.sense_of_direction, path: $"{kind_path}.sense_of_direction", emit: emit);
             // A025 stage 1: influence cycle in raw kind.
             if (kind.influences != null && hasCycle(influences: kind.influences))
                 emit(new Issue(rule_id: "A025", severity: Severity.Error,
@@ -340,6 +341,7 @@ namespace Animo.Core {
             if (persona.commitment != null) validateCommitment(commitment: persona.commitment, path: $"{persona_path}.commitment", emit: emit);
             if (persona.binding    != null) validateBinding(binding: persona.binding, path: $"{persona_path}.binding", emit: emit);
             if (persona.needs_meta != null) validateNeedsMeta(meta: persona.needs_meta, path: $"{persona_path}.needs_meta", emit: emit);
+            validateSenseOfDirection(value: persona.sense_of_direction, path: $"{persona_path}.sense_of_direction", emit: emit);
             // A013: rates keys are subset of needs keys.
             if (persona.rates != null && persona.needs != null) {
                 foreach (var rate_key in persona.rates.values.Keys)
@@ -544,6 +546,14 @@ namespace Animo.Core {
                     emit(new Issue(rule_id: "A038", severity: Severity.Warning,
                         message: $"{path}['{entry.Key}'].tier = {entry.Value.tier} overrides standard tier {expected_tier} (spec §3.5 value wins).", path: path));
             }
+        }
+
+        static void validateSenseOfDirection(float? value, string path, Action<Issue> emit) {
+            // A041: outside [0, 1], or NaN (every compare with NaN is false) → Error. Left out → no fault.
+            if (value == null) return;
+            if (!(value.Value >= Const.MIN_SENSE_OF_DIRECTION && value.Value <= Const.MAX_SENSE_OF_DIRECTION))
+                emit(new Issue(rule_id: "A041", severity: Severity.Error,
+                    message: $"{path} = {value.Value} is outside [0, 1].", path: path));
         }
 
         static void checkPlaceholders(string template, string rule_id, string path,

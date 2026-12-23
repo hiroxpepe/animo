@@ -38,13 +38,13 @@ namespace Animo.Tests.EditMode.ValidatorTests {
                 "Q-S113: spec EN must reference Q-S113 in the A040 row.");
         }
 
-        [Test] public void Case02_LayoutAnnotation_UpdatedToA000_A040() {
+        [Test] public void Case02_LayoutAnnotation_UpdatedToA000_A041() {
             string? path = null;
             { var p = Path.Combine(RepoRoot(), "docs", "animo_spec.md"); if (File.Exists(p)) path = p; }
             Assert.That(path, Is.Not.Null, "Q-S113: spec EN must exist.");
             var text = File.ReadAllText(path!);
-            Assert.That(text, Does.Contain("A000-A040"),
-                "Q-S113: §17 Layout must annotate Validator.cs with A000-A040.");
+            Assert.That(text, Does.Contain("A000-A041"),
+                "Q-S113: §17 Layout must annotate Validator.cs with A000-A041.");
         }
     }
 }

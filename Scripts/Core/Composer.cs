@@ -57,6 +57,9 @@ namespace Animo.Core {
                 };
             }
 
+            // (§6.3) Where no Kind and no Persona gives it, the sense of direction is 0.5.
+            composed.sense_of_direction ??= Const.DEFAULT_SENSE_OF_DIRECTION;
+
             // (Q-S11 + Q-S86) Fill reset_threshold.
             fillResetThresholds(composed: composed);
 
@@ -110,6 +113,7 @@ namespace Animo.Core {
             if (kind.commitment  != null) mergeCommitment(composed: composed, source: kind.commitment);
             if (kind.binding     != null) mergeBinding(composed: composed, source: kind.binding);
             if (kind.needs_meta  != null) mergeNeedsMeta(composed: composed, source: kind.needs_meta);
+            if (kind.sense_of_direction != null) composed.sense_of_direction = kind.sense_of_direction;
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -128,6 +132,7 @@ namespace Animo.Core {
             if (source.commitment != null) mergeCommitment(composed: composed, source: source.commitment);
             if (source.binding    != null) mergeBinding(composed: composed, source: source.binding);
             if (source.needs_meta != null) mergeNeedsMeta(composed: composed, source: source.needs_meta);
+            if (source.sense_of_direction != null) composed.sense_of_direction = source.sense_of_direction;
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
