@@ -30,6 +30,7 @@ change in as a commit.
 + [x] TASK-026 [PHASE-XX]: Put the papers on the state, the changes, the measures, and the monitor into Basic English
 + [x] TASK-027 [PHASE-XX]: Build the sense of direction of a kind and a persona, for modio to read
 + [x] TASK-028 [PHASE-XX]: Hold the code, the schema, and the spec to one another by tests
++ [x] TASK-029 [PHASE-XX]: Test each rule of the Validator in one table, both ways
 
 ## Detail
 
@@ -341,3 +342,11 @@ Done on 2026-12-23, tests first (31 of the new tests were Red before the change)
 **What was out of step, and is put right:** `needs` on a `Kind` was thrown away with no word (`README.md` and the schema say it may be given); `persona_name` was not in the schema, so all four examples failed it; `decay_multiplier` was not in the schema and not in the spec; rule `A016` had lost its condition, and gave its Warning for every file; `source_index` and `target_index` could be set from JSON; and the spec did not name some parts of the code.
 
 **What holds it now:** `Tests~/EditModeTests/Validator/SchemaAndCodeAgreeTests.cs`. It sets the fields of the code against the schema and against the class cards of the spec, reads each file of `examples/` and each whole sample in the spec and in `README.md` against the schema, asks that no example gives a Warning, and looks for each public part and each fixed value in the spec. `validate_examples.mjs` could not run, and was taken out.
+
+### TASK-029
+
+Done on 2026-12-23, tests first (6 rows of the table were Red before the change). Some rules had only a test that looks for the name of the rule in the spec (`A040`), or only a test that asks for no Error (`A013`, `A016`, `A032`), so a rule could fire for every file, or for none, and no test saw it.
+
+**What holds it now:** `Tests~/EditModeTests/Validator/RuleTableTests.cs`. Each row takes the same good file, breaks one thing, and asks for that one rule and no other; then it goes only as far as the rule lets it, and asks that the rule says nothing. A rule of the spec or of the code with no row turns a test Red.
+
+**What was Red, and is put right:** a value that is not a number (NaN) went past the range checks of `A006`, `A008`, `A010`, `A023` and `A028`; and `personas` set to null stopped the check itself, in place of giving `A001`.

@@ -165,6 +165,8 @@ namespace Animo.Core {
                 validateKindFields(kind: kind, kind_index: kind_index, emit: emit);
             }
 
+            if (root.personas == null) return result;
+
             // Validate each persona.
             var persona_ids_seen = new Dictionary<string, int>();
             for (int persona_index = 0; persona_index < root.personas.Count; persona_index++) {
@@ -452,10 +454,10 @@ namespace Animo.Core {
         }
 
         static void validateSuppression(Suppression suppression, string path, Action<Issue> emit) {
-            // A006: suppression values 0.0 to 1.0.
+            // A006: suppression values 0.0 to 1.0. NaN is outside too.
             foreach (var (name, value) in new[] {
                 ("tier2", suppression.tier2), ("tier3", suppression.tier3), ("tier4", suppression.tier4), ("tier5", suppression.tier5) }) {
-                if (value < 0f || value > 1f)
+                if (!(value >= 0f && value <= 1f))
                     emit(new Issue(rule_id: "A006", severity: Severity.Error,
                         message: $"{path}.{name} = {value} is outside [0.0, 1.0].", path: $"{path}.{name}"));
             }
@@ -483,8 +485,8 @@ namespace Animo.Core {
                 if (act.tier < 1 || act.tier > 5)
                     emit(new Issue(rule_id: "A007", severity: Severity.Error,
                         message: $"{action_path}.tier = {act.tier} is outside [1, 5].", path: $"{action_path}.tier"));
-                // A008: exponent 0.1-5.0.
-                if (act.exponent < 0.1f || act.exponent > 5.0f)
+                // A008: exponent 0.1-5.0. Written as "not inside", so NaN is outside too.
+                if (!(act.exponent >= Const.MIN_EXPONENT && act.exponent <= Const.MAX_EXPONENT))
                     emit(new Issue(rule_id: "A008", severity: Severity.Error,
                         message: $"{action_path}.exponent = {act.exponent} is outside [0.1, 5.0].", path: $"{action_path}.exponent"));
                 // A022: need is required.
@@ -499,9 +501,9 @@ namespace Animo.Core {
 
         static void validateCommitment(Commitment commitment, string path, Action<Issue> emit) {
             // A028: bonus < 0 Error; bonus > 30 Warning; ceiling at 50.
-            if (commitment.bonus < 0f)
+            if (!(commitment.bonus >= 0f))
                 emit(new Issue(rule_id: "A028", severity: Severity.Error,
-                    message: $"{path}.bonus = {commitment.bonus} is negative (must be ≥ 0).", path: $"{path}.bonus"));
+                    message: $"{path}.bonus = {commitment.bonus} is negative or not a number (must be ≥ 0).", path: $"{path}.bonus"));
             else if (commitment.bonus > 50f)
                 emit(new Issue(rule_id: "A028", severity: Severity.Error,
                     message: $"{path}.bonus = {commitment.bonus} exceeds ceiling of 50.", path: $"{path}.bonus"));
@@ -519,12 +521,13 @@ namespace Animo.Core {
             for (int i = 0; i < binding.thresholds.Count; i++) {
                 var threshold  = binding.thresholds[i];
                 string threshold_path = $"{path}.thresholds[{i}]";
-                // A010: trigger_threshold in (0, 100].
-                if (threshold.trigger_threshold <= 0f || threshold.trigger_threshold > 100f)
+                // A010: trigger_threshold in (0, 100]. NaN is outside too.
+                if (!(threshold.trigger_threshold > 0f && threshold.trigger_threshold <= 100f))
                     emit(new Issue(rule_id: "A010", severity: Severity.Error,
                         message: $"{threshold_path}.trigger_threshold = {threshold.trigger_threshold} is outside (0, 100].", path: threshold_path));
-                // A023: trigger > reset (if reset provided).
-                if (threshold.reset_threshold.HasValue && threshold.trigger_threshold <= threshold.reset_threshold.Value)
+                // A023: trigger > reset (if reset provided). A reset of NaN is a fault too; a trigger of NaN is told by A010.
+                if (threshold.reset_threshold.HasValue && !float.IsNaN(threshold.trigger_threshold) &&
+                    !(threshold.trigger_threshold > threshold.reset_threshold.Value))
                     emit(new Issue(rule_id: "A023", severity: Severity.Error,
                         message: $"{threshold_path}: trigger_threshold ({threshold.trigger_threshold}) must be > reset_threshold ({threshold.reset_threshold.Value}).", path: threshold_path));
                 // A034: reset_threshold < 0 Error.
