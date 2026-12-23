@@ -52,7 +52,7 @@ together, one true pair per Stage, never a Need alone.
 A real, given check of every persona found today (2026-08-19), each
 row a true Need/Action pair, held to one Maslow Stage:
 
-### `goblin_scout` (`examples/goblin_scout.json`)
+### `goblin_scout` (its old form; `examples/goblin_scout.json` holds the form of §6 since 2026-12-23)
 
 | Stage | Need (sense)          | Action (sense)                   |
 | ----- | --------------------- | -------------------------------- |
@@ -97,8 +97,8 @@ just runs to `idle` at Stage 5."** Stage 5 is a character's own true
 no want at all, save true rest) gives every Stage-5 Action an easy way
 out, so a true, given want (`curiosity`, say) never gets a real, fair
 chance against it. Every persona checked true above (`goblin_scout`,
-`shiori`, `tanukichi`, both `_2` forms) still holds `idle` at Stage 5 —
-under this rule, none of them are whole; `idle` must be dropped, and a
+`shiori`, `tanukichi`, both `_2` forms) held `idle` at Stage 5 —
+under this rule, none of them were whole; `idle` must be dropped, and a
 true, given want put in its place, for every one.
 
 ---
@@ -234,6 +234,17 @@ true, everyday pull.
 **`agent_id`:** `goblin_scout_v2`. **`kind_id`:** `scout_v2` (one kind
 alone, matching `shiori`/`tanukichi` above — the older file's own two
 kinds, `goblin` plus `scout`, are folded into one).
+
+**Built on 2026-12-23** in `examples/goblin_scout.json`, with every number
+above as it is. Two things were kept from the older file: the name
+`goblin_scout_01`, and the two kinds (`goblin` for Stages 1 and 2, `scout`
+for Stages 3 to 5), since `README.md` shows this file as the sample of more
+than one kind. The behavior is the same with one kind or two.
+
+Run for a minute, where a deed held for 5 seconds quiets its own Need and
+one thing to fear comes at 30 seconds, all five show in each of 9 runs
+(a Need goes down by 30, 40 or 50; fear goes up by 40, 60 or 80). With
+nothing to fear, `Flee` does not show, and that is right.
 
 **What was dropped, and why:**
 

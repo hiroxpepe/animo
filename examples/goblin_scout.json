@@ -4,14 +4,8 @@
     {
       "kind_id": "goblin",
       "rates": {
-        "hunger":      2.0,
-        "fatigue":     1.5,
-        "fear":       -2.0,
-        "loneliness":  1.2,
-        "confidence": -0.3,
-        "curiosity":   0.8,
-        "idle":        0.5,
-        "frustration":-1.0
+        "hunger":  2.0,
+        "fear":   -2.0
       },
       "suppression": {
         "tier2": 0.30,
@@ -19,18 +13,9 @@
         "tier4": 0.70,
         "tier5": 0.90
       },
-      "influences": [
-        { "source": "fear",        "target": "confidence", "coefficient": -0.60 },
-        { "source": "fear",        "target": "curiosity",  "coefficient": -0.50 },
-        { "source": "hunger",      "target": "fear",       "coefficient":  0.25 },
-        { "source": "frustration", "target": "fear",       "coefficient":  0.30 },
-        { "source": "frustration", "target": "confidence", "coefficient": -0.40 }
-      ],
       "actions": [
-        { "id": "Flee",       "need": "fear",    "tier": 2, "exponent": 2.5 },
-        { "id": "SearchFood", "need": "hunger",  "tier": 1, "exponent": 1.8 },
-        { "id": "Rest",       "need": "fatigue", "tier": 1, "exponent": 1.5 },
-        { "id": "Patrol",     "need": "idle",    "tier": 5, "exponent": 1.0 }
+        { "id": "SearchFood", "need": "hunger", "tier": 1, "exponent": 1.8 },
+        { "id": "Flee",       "need": "fear",   "tier": 2, "exponent": 0.6 }
       ],
       "commitment": { "bonus": 10 },
       "binding": {
@@ -47,11 +32,18 @@
     },
     {
       "kind_id": "scout",
+      "rates": {
+        "loneliness":  1.2,
+        "recognition": 0.5,
+        "duty":        0.9
+      },
       "influences": [
-        { "source": "fear", "target": "confidence", "coefficient": -0.30 }
+        { "source": "fear", "target": "duty", "coefficient": -0.50 }
       ],
       "actions": [
-        { "id": "Socialize", "need": "loneliness", "tier": 3, "exponent": 1.3 }
+        { "id": "Socialize", "need": "loneliness",  "tier": 3, "exponent": 1.3 },
+        { "id": "Report",    "need": "recognition", "tier": 4, "exponent": 1.3 },
+        { "id": "Patrol",    "need": "duty",        "tier": 5, "exponent": 1.1 }
       ]
     }
   ],
@@ -62,13 +54,10 @@
       "kind_ids":     ["goblin", "scout"],
       "needs": {
         "hunger":      40,
-        "fatigue":     20,
-        "fear":        55,
-        "loneliness":  60,
-        "confidence":  35,
-        "curiosity":   45,
-        "idle":        30,
-        "frustration":  0
+        "fear":        20,
+        "loneliness":  30,
+        "recognition": 25,
+        "duty":        60
       }
     }
   ]

@@ -24,7 +24,7 @@ change in as a commit.
 + [ ] TASK-017 [PHASE-XX]: Make no garbage on a Restore, the same bar as Live
 + [x] TASK-018 [PHASE-XX]: Point the contract tests at where the source files truly sit
 + [ ] TASK-019 [PHASE-XX]: Bring shiori and tanukichi up to the design spec
-+ [ ] TASK-020 [PHASE-XX]: Run goblin_scout for a whole minute, and make all five show
++ [x] TASK-020 [PHASE-XX]: Run goblin_scout for a whole minute, and make all five show
 + [ ] TASK-021 [PHASE-XX]: Note that the first game's own plan asks for Needs the pair does not hold
 + [x] TASK-025 [PHASE-XX]: Put the long roadmap into Basic English
 + [x] TASK-026 [PHASE-XX]: Put the papers on the state, the changes, the measures, and the monitor into Basic English
@@ -287,18 +287,11 @@ not weighed at t=0 alone.**
 
 ### TASK-020
 
-`examples/goblin_scout.json` runs, and runs well at the moment it
-starts. **Over a minute it shows two behaviours out of five**:
+Done on 2026-12-23, tests first (13 of the new tests were Red before the change). `examples/goblin_scout.json` holds the numbers of `docs/persona_design_spec.md` §6, as they are.
 
-    goblin_scout   Socialize → Rest
+**What the runs showed.** With nothing to quiet a Need, the old file gave `Socialize` for 15.3 seconds and `SearchFood` for 44.7: hunger went to 100 and stayed, and no other deed could win. The influences were not the cause (the same run came with them taken out). When each deed quiets its own Need, the old file gave all five in 6 runs of 9: with fear up by 40 it did not run away, since the `exponent` of `Flee` was 2.5. The new numbers give all five in 9 of 9.
 
-The same three things TASK-013 turned up are likely at work here:
-an influence pulling a Need down, a suppression too heavy for the
-higher Stages, and rates too slow for Stage 2 and Stage 4 to reach
-where they could win.
-
-**Run it for a minute, find which, and put them right.** §6 of the
-spec holds the shape this persona should take.
+The tests are in `Tests~/EditModeTests/Integration/GoblinScoutEndToEndTests.cs`.
 
 ### TASK-021
 
