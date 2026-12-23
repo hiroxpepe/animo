@@ -2,19 +2,19 @@
 
 **Date**: Phase_3_5_1
 **Build**: .NET 8.0 / Release build
-**Platform**: Windows 11 (developer machine)
+**Platform**: Windows 11 (the machine of the maker)
 **Status**: ✅ All zero-GC contracts honored
 
 ## Summary
 
-| Operation                              | Allocation       | Per-call (Release) | Contract |
-| -------------------------------------- | ---------------- | ------------------ | -------- |
-| `Engine.Live(delta_time)` — hot path           | 0 B / 100K calls | < 1 µs             | §16.1    |
-| `Engine.Live(delta_time)` during Lock          | 0 B / 100K calls | < 1 µs             | §16.1    |
-| `Engine.Affect(need, delta)`           | 0 B / 100K calls | < 1 µs             | §16.1    |
-| `Engine.Affect(..., force_reset:true)` | 0 B / 100K calls | < 1 µs             | §16.1    |
-| `Engine.Lock + Unlock` cycle           | 0 B / 10K cycles | < 1 µs             | §16.1    |
-| `ScenarioRunner.Run` per-frame growth  | Linear           | N/A                | bounded  |
+| Operation                              | Allocation       | Per-call (Release) | Contract  |
+| -------------------------------------- | ---------------- | ------------------ | --------- |
+| `Engine.Live(delta_time)` — hot path   | 0 B / 100K calls | < 1 µs             | §16.1     |
+| `Engine.Live(delta_time)` during Lock  | 0 B / 100K calls | < 1 µs             | §16.1     |
+| `Engine.Affect(need, delta)`           | 0 B / 100K calls | < 1 µs             | §16.1     |
+| `Engine.Affect(..., force_reset:true)` | 0 B / 100K calls | < 1 µs             | §16.1     |
+| `Engine.Lock + Unlock` cycle           | 0 B / 10K cycles | < 1 µs             | §16.1     |
+| `ScenarioRunner.Run` per-frame growth  | Linear           | N/A                | has limit |
 
 ## Measurement Method
 
@@ -48,7 +48,7 @@ threshold hysteresis with OnSignal, and tie-break logic.
 
 ## What Makes Zero-GC Hold
 
-The zero-allocation contract is achieved through these architectural decisions
+The zero-allocation contract holds because of these choices in the design
 (spec §16.1–16.5):
 
 1. **Pre-cache Principle (§16.3.4)** — `need_index` baked into Action/Threshold/
@@ -57,17 +57,17 @@ The zero-allocation contract is achieved through these architectural decisions
    `int[] _sorted_influence_order`. Step 2 iterates pre-ordered indices.
 3. **Flat rates array** — `_rates_flat float[]` parallel to `_needs`. Step 1 uses
    a plain `for` loop, eliminating `foreach` over `Dictionary` (boxing).
-4. **Cached threshold List** — `_thresholds` field caches `_persona.binding.thresholds`
-   to avoid per-frame `IReadOnlyList<Threshold>` cast (would box the enumerator).
+4. **Cached threshold List** — `_thresholds` field keeps `_persona.binding.thresholds`
+   to avoid per-frame `IReadOnlyList<Threshold>` cast (would make a new object each time).
 5. **`!.Value` over `??`** — Composer's Q-S11 guarantee that `reset_threshold` is
-   non-null lets Step 3 use `t.reset_threshold!.Value` (zero overhead) instead of
+   non-null lets Step 3 use `t.reset_threshold!.Value` (no added cost) instead of
    the per-frame `??` fallback expression.
 6. **Computed properties** — `is_locked => _lock_remaining > 0f` is a single field
    read, no state mirror.
 
 ## Per-Call Timing (Release, .NET 8)
 
-Measured on a developer-grade machine; representative not authoritative.
+Measured on one machine, that of the maker. It shows the size of the number, and is not a promise.
 
 + `Live(delta_time)` ≈ **0.86 µs** per call (86ms / 100,000 calls)
 + Per-Live aim: < 10 µs ✅ (10x room)
@@ -76,15 +76,15 @@ Measured on a developer-grade machine; representative not authoritative.
 
 ## What Is NOT Zero-Alloc (and Why)
 
-`ScenarioRunner.Run` allocates intentionally:
+`ScenarioRunner.Run` takes new memory, on purpose:
 
 + `TraceResult` and its `frames` List
 + Per-frame `TraceFrame` + 3 inner Dictionaries (needs, effective, scores)
 + `signals_fired` capture buffer
 
 These are part of the observation surface so a run can be studied and sent out as CSV.
-The underlying engine loop remains zero-alloc; allocation is linear in frame
-count (verified by `ScenarioRunnerAllocationTests`).
+The engine loop under it is still zero-alloc. The new memory goes up in step with the frame
+count (checked by `ScenarioRunnerAllocationTests`).
 
 For production runtime (no trace observation), `Agent.Update` calls
 `_engine.Live(delta_time)` directly and stays in the zero-alloc path.

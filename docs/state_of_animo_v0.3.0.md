@@ -2,7 +2,7 @@
 
 **Date**: end of Phase 3 (Task 3-6 Exit Gate complete)
 **Author**: h.adachi (STUDIO MeowToon)
-**Status**: The core engine works; Unity integration and packaging are still to do.
+**Status**: The core engine works; the join to Unity and the package are still to be made.
 
 This document is a snapshot of Animo at the end of Phase 3. It has two aims:
 
@@ -39,7 +39,7 @@ We are at the line between Phase 3 (done) and Phase 4 (next).
 
 ### 2.1 Test and Build Status
 
-| Metric                   | Value                 |
+| Measure                  | Value                 |
 | ------------------------ | --------------------- |
 | EditMode tests (Debug)   | **447 Green / 0 Red** |
 | EditMode tests (Release) | **447 Green / 0 Red** |
@@ -50,13 +50,13 @@ We are at the line between Phase 3 (done) and Phase 4 (next).
 
 ### 2.2 Performance
 
-| Operation                       | Result                          |
-| ------------------------------- | ------------------------------- |
-| `Engine.Live(delta_time)` per call      | **≈ 0.86 µs** (Release, .NET 8) |
-| `Engine.Live` over 100K calls   | **0 bytes** allocated           |
-| `Engine.Affect` over 100K calls | **0 bytes** allocated           |
-| `Engine.Lock + Unlock`          | **0 bytes** allocated           |
-| Frame budget @ 60 fps           | **0.5%** for 100 agents         |
+| Operation                          | Result                          |
+| ---------------------------------- | ------------------------------- |
+| `Engine.Live(delta_time)` per call | **≈ 0.86 µs** (Release, .NET 8) |
+| `Engine.Live` over 100K calls      | **0 bytes** of new memory       |
+| `Engine.Affect` over 100K calls    | **0 bytes** of new memory       |
+| `Engine.Lock + Unlock`             | **0 bytes** of new memory       |
+| Frame budget @ 60 fps              | **0.5%** for 100 agents         |
 
 ### 2.3 Architecture
 
@@ -103,7 +103,7 @@ flowchart TB
 ```
 
 `Animo.Core`, `Animo.Model`, and `Animo.Tools` have **zero** UnityEngine
-references — verified by grep. They run identically inside Unity and in a
+references; a `grep` of the code shows it. They run the same way inside Unity and in a
 headless CLI.
 
 ### 2.4 How the Work Was Checked
@@ -126,43 +126,43 @@ AI agreeing with itself.
 
 ### 3.1 An Honest Score per Part
 
-| Dimension                       | Stars | Verdict                                 |
-| ------------------------------- | ----- | --------------------------------------- |
-| Engineering quality             | ★★★★★ | Ready for real use                      |
-| Test discipline                 | ★★★★★ | 452 Green, physically verified          |
-| Performance                     | ★★★★★ | 10x margin against 10 µs target         |
-| Spec precision                  | ★★★★★ | 151 Q-S patches, all traceable          |
-| Product completeness            | ★★★☆☆ | The core works, but has no product skin |
-| Market readiness                | ★★☆☆☆ | No start guide, no demo, no package     |
-| Monetization (today)            | ★★☆☆☆ | Almost none until Phase 4 and on        |
-| Educational / methodology value | ★★★★★ | A worked example of LLM-led OSS         |
+| Part                       | Stars | What it says                            |
+| -------------------------- | ----- | --------------------------------------- |
+| Quality of the build       | ★★★★★ | Ready for real use                      |
+| Tests                      | ★★★★★ | 452 Green, each one run for real        |
+| Performance                | ★★★★★ | 10 times better than the 10 µs target   |
+| How exact the spec is      | ★★★★★ | 151 Q-S changes, each with its record   |
+| How complete a product     | ★★★☆☆ | The core works, but has no product skin |
+| Ready for the market       | ★★☆☆☆ | No start guide, no example, no package  |
+| Money from it (today)      | ★★☆☆☆ | Almost none until Phase 4 and on        |
+| Value for learning, method | ★★★★★ | A worked example of LLM-led OSS         |
 
 ### 3.2 What Animo IS today
 
-+ A **proven, zero-GC Utility AI core** that scales to 100s of agents at
-  60 fps with > 99% frame budget remaining.
-+ A **headless simulator** (`ScenarioRunner`) that can validate designer JSON
-  outside of Unity, producing CSV / JSON traces for regression testing.
-+ A **reproducible methodology** — spec-driven, adversarially-reviewed,
-  grep-verified — that could be applied to other small OSS engines.
++ A **proven, zero-GC Utility AI core** that takes care of 100s of agents at
+  60 fps, with more than 99% of the frame budget still free.
++ A **headless simulator** (`ScenarioRunner`) that can check the JSON of a designer
+  outside of Unity. It gives CSV and JSON records, so a test can see if something broke.
++ A **method that can be used again**: the spec comes first, a hard review looks for
+  faults, and `grep` gives the proof. Other small OSS engines could use it.
 
 ### 3.3 What Animo is NOT yet
 
-+ **Not a Unity Asset Store package.** No `.unitypackage`, no demo scene,
-  no install-and-go experience.
-+ **Not approachable.** The spec is 6,000+ lines of internal design log; a
-  user-facing Quick Start does not exist.
-+ **Not visible.** No marketing site, no demo video, no blog post.
-+ **Not validated by real users.** The 452 tests verify behavior against
-  the spec; they do not verify that designers find the JSON authoring
-  pleasant or that game programmers find the API ergonomic.
++ **Not a Unity Asset Store package.** There is no `.unitypackage` and no example scene,
+  so a user cannot put it in and start at once.
++ **Not easy to start with.** The spec is more than 6,000 lines of internal design notes. A
+  Quick Start for users is not there.
++ **Not seen by people.** There is no site, no video, and no blog post.
++ **Not tried by real users.** The 452 tests check the behavior against
+  the spec. They do not say if a designer is happy with writing the JSON,
+  or if a game maker is happy with the API.
 
 ---
 
-## 4. Phase 4+ Gap Analysis (open issues)
+## 4. The Gap for Phase 4 and On (open points)
 
-Issues are scoped to "what blocks Animo from becoming a usable product",
-ordered by impact-per-effort.
+Only the points that keep Animo from being a product people can use are here. The first in the
+order is the one that gives the most for the least work.
 
 ```mermaid
 flowchart LR
@@ -188,71 +188,71 @@ flowchart LR
   style G7 fill:#e0e7ff
 ```
 
-### G-1: Unity Integration (Phase 4 official scope) — 🔴 critical
+### G-1: Joining to Unity (the main work of Phase 4) — 🔴 needed first
 
 + **Status**: not started
-+ **What**: Wire `Agent` / `AnimoBootstrapper` into a real Unity scene; verify
-  prefab spawn semantics; produce a `*.unitypackage`.
-+ **Why critical**: until this lands, Animo cannot be used in any real game.
-+ **Effort**: medium (the Unity layer is thin by design — see `Agent.cs`,
++ **What**: Join `Agent` and `AnimoBootstrapper` to a real Unity scene; check
+  how an agent made from a `prefab` starts; make a `*.unitypackage`.
++ **Why needed first**: till this is done, Animo cannot be used in any real game.
++ **Work**: middle size (the Unity layer is thin by design: see `Agent.cs` and
   `AnimoBootstrapper.cs`).
 
-### G-2: User-facing Quick Start documentation — 🟠 high
+### G-2: A Quick Start for users — 🟠 high
 
 + **Status**: missing
-+ **What**: A `docs/quick_start.md` showing the 5-minute path from
-  "I downloaded Animo" to "an NPC is running on my screen".
++ **What**: A `docs/quick_start.md` that gives the 5-minute way from
+  "I have the Animo files" to "an NPC is running on my screen".
 + **Why high**: the current spec (`animo_spec_v0.1.5_EN.md`) is 6,000+ lines
-  of *internal design log*, not a user manual. New users bounce.
-+ **Effort**: small (the engine works; we just need a tutorial path).
+  of *internal design notes*, and not a guide for users. A new user goes away.
++ **Work**: small (the engine works; only the guide is needed).
 
-### G-3: Demo scene + short video — 🟠 high
+### G-3: Example scene and short video — 🟠 high
 
 + **Status**: missing
-+ **What**: A Unity scene with 3-5 NPCs running visibly different behaviors,
-  plus a 60-second screen recording.
-+ **Why high**: text cannot communicate "the NPCs feel alive". Visual proof is
-  the only currency that works for OSS adoption.
-+ **Effort**: medium (requires basic NPC art / animation; could use Unity
-  primitives + Animator state names as placeholders).
++ **What**: A Unity scene with 3-5 NPCs, where anyone can see that each one acts
+  in its own way, and a 60-second video of the screen.
++ **Why high**: words cannot say "the NPCs feel alive". For OSS, only a thing people can
+  see makes them take it up.
++ **Work**: middle size (it needs simple NPC art and movement; the basic shapes of
+  Unity and the state names of the Animator could stand in for them at first).
 
-### G-4: CLI tool (`animo-runner~/`) — 🟡 medium
+### G-4: CLI tool (`animo-runner~/`) — 🟡 middle
 
-+ **Status**: not started; spec exists in roadmap §6
-+ **What**: A `dotnet`-based command-line wrapper around `ScenarioRunner`.
++ **Status**: not started; the spec is in §6 of the roadmap
++ **What**: A thin `dotnet` command-line tool over `ScenarioRunner`:
   `animo-runner persona.json --duration 10 --delta_time 0.1 --out trace.csv`.
-+ **Why medium**: closes the designer feedback loop without launching Unity.
-  Powerful for tuning; less critical for first-time adoption.
-+ **Effort**: small (Core is Unity-free; CLI is a thin wrapper).
++ **Why middle**: a designer sees the result of a change without starting Unity.
+  It is a great help for tuning, and less so for someone who uses Animo for the first time.
++ **Work**: small (Core has no Unity in it, so the CLI is thin).
 
-### G-5: Asset Store package — 🟡 medium
+### G-5: Asset Store package — 🟡 middle
 
-+ **Status**: not started; depends on G-1, G-2, G-3
-+ **What**: Submit to Unity Asset Store. Could be free (max reach) or paid.
-+ **Why medium**: the canonical distribution channel for Unity tools.
-+ **Effort**: medium (package metadata, screenshots, submission review).
++ **Status**: not started; it needs G-1, G-2, G-3
++ **What**: Send it to the Unity Asset Store. It could be free (to get to the most people) or paid.
++ **Why middle**: it is the common place for people to get Unity tools.
++ **Work**: middle size (the package data, pictures of the screen, the review by the store).
 
-### G-6: Q-S54 spec extension — `Affect`-then-`GetNeed` semantics — 🟢 low
+### G-6: Q-S54 in the spec — what `GetNeed` gives after `Affect` — 🟢 low
 
-+ **Status**: deferred from Phase 3 (Gemini round 4, #6)
++ **Status**: put off from Phase 3 (Gemini round 4, #6)
 + **What**: Spec how `_effective_needs` should behave between an `Affect`
-  call and the next `Live(delta_time)`. Current implementation overwrites with the
-  new base value, which erases mid-frame Influence cascade.
-+ **Why low**: no observable bug today (tests cover this without cascades);
-  matters for future tools that query needs between frames.
-+ **Effort**: small (spec discussion + 1-line Engine change + new tests).
+  call and the next `Live(delta_time)`. Today the code writes the new base value over it,
+  so the effect of an Influence in the middle of a frame is lost.
++ **Why low**: no bug can be seen today (the tests cover this without an Influence); it
+  will be of weight for later tools that read the needs between two frames.
++ **Work**: small (a talk on the spec, a 1-line change of the Engine, and new tests).
 
-### G-7: Test depth audit for non-Engine layers — 🟢 low
+### G-7: A deeper look at the tests outside the Engine — 🟢 low
 
-+ **Status**: partial
-+ **What**: Engine hot path was depth-audited in Phase_3_4_2 (Step1-5 +
-  Commitment + Maslow + Threshold all moved from `Is.Not.Null` to numerical
-  assertions). The same audit was not done for `Store`, `Bus`, and a handful
-  of declaration-only tests (`ApplyNonTierMetadataDeclarationTests`,
-  `EnginePreviousBehaviorFieldTests`, etc.).
-+ **Why low**: those areas are simpler and have not produced regressions.
-  But the methodology should be applied consistently.
-+ **Effort**: small per file, ~10-20 files total.
++ **Status**: done in part
++ **What**: The tests of the hot path of the Engine were looked at in depth in Phase_3_4_2 (Step1-5,
+  Commitment, Maslow, and Threshold all went from `Is.Not.Null` to a check of the
+  number). This was not done for `Store`, `Bus`, and a small number
+  of tests that only check that a thing is there (`ApplyNonTierMetadataDeclarationTests`,
+  `EnginePreviousBehaviorFieldTests`, and others).
++ **Why low**: those parts are simpler, and nothing in them that worked has broken.
+  But the same method should be used in every part.
++ **Work**: small for each file, about 10-20 files in all.
 
 ---
 
@@ -281,23 +281,23 @@ The dates above are only a rough shape, not a promise.
 
 ## 6. Comparison Against Existing Solutions
 
-| Product               | Tests verified | Perf guarantee      | Spec docs       | Price     |
+| Product               | Tests run      | Speed it gives      | Spec papers     | Price     |
 | --------------------- | -------------- | ------------------- | --------------- | --------- |
-| **Animo v0.3.0**      | 452 Green      | Live 0.86 µs / 0 GC | 151 Q-S patches | OSS (MIT) |
-| Apex Utility AI       | not disclosed  | not disclosed       | API doc only    | $75       |
-| Behavior Designer Pro | not disclosed  | not disclosed       | API doc only    | $95       |
-| NodeCanvas            | not disclosed  | not disclosed       | tutorial-heavy  | $95       |
+| **Animo v0.3.0**      | 452 Green      | Live 0.86 µs / 0 GC | 151 Q-S changes | OSS (MIT) |
+| `Apex Utility AI`     | not made known | not made known      | API papers only | $75       |
+| Behavior Designer Pro | not made known | not made known      | API papers only | $95       |
+| `NodeCanvas`          | not made known | not made known      | mostly guides   | $95       |
 
-Animo's **care in building and its openness** go past the paid tools. The gap
+The care that goes into building Animo, and how **open** it is, go past the paid tools. The gap
 now is **product finish**, not build quality.
 
 ---
 
 ## 7. One-Line Summary
 
-> Animo v0.3.0 is an **engineering masterpiece without a product
-> wrapper**: a zero-GC, spec-proven Utility AI core ready to power real
-> games, blocked from adoption only by the absence of Unity packaging,
-> Quick Start documentation, and a visual demonstration.
+> Animo v0.3.0 is **a very well made engine with no product around
+> it**: a zero-GC Utility AI core, proven against its spec and ready for real
+> games. Only three things keep people from using it: there is no Unity package,
+> no Quick Start, and nothing to see on a screen.
 
 Phase 4 closes that gap.

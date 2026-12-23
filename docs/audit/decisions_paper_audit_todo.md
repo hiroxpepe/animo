@@ -18,9 +18,8 @@ say that every answer in it is built and tested.
 | 5 | The Markdown check on the record | fails |
 | 6 | Open tasks to put it into simple words | 4: `TASK-001`, `TASK-022`, `TASK-023`, `TASK-024` |
 
-Two more papers do not pass the Markdown check:
-`docs/benchmarks_v0.3.0.md` and `docs/state_of_animo_v0.3.0.md`.
-`TASK-026` is about their words.
+Two more papers did not pass the Markdown check on that day. They pass it
+since 2026-12-23 (`TASK-026`, done).
 
 ## Why it is a problem
 
@@ -28,7 +27,7 @@ Two more papers do not pass the Markdown check:
   that are closed. The same hours are not for the engine.
 + The record is bigger than the spec. An agent that looks for a rule
   may read the record and not the spec.
-+ A commit that touches any of the three papers is stopped by the
++ A commit that touches the record is stopped by the
   hook today.
 
 ## A way to put it right
@@ -41,12 +40,9 @@ The master says which:
    lines and the faults of the Markdown check are put right in the
    same pass.
 
-For the two other papers, the Markdown faults are put right in the
-pass of `TASK-026`.
-
 ## Near tasks
 
-`TASK-001`, `TASK-022`, `TASK-023`, `TASK-024`, and `TASK-026`. They
+`TASK-001`, `TASK-022`, `TASK-023`, and `TASK-024`. They
 are about the words, and not about the question if the record is
 still needed.
 

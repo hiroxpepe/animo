@@ -14,7 +14,7 @@
 Green tests prove the engine is right, but they do not show what an agent
 *feels like* as it runs. A goblin that flees when fear crosses the line is only
 a row of numbers in a test log. A person could not watch the needs rise and
-fall, or poke the agent to see how it answers.
+fall, or act on the agent to see how it answers.
 
 The live monitor closed that gap. A C# engine runs the same loop it would run
 inside a game. A browser dashboard shows every need, every action score, and
@@ -80,10 +80,10 @@ sequenceDiagram
 
 + **Out (engine to dashboard):** each frame the engine sends a small state
   message — the raw needs, the effective needs, the action scores, the chosen
-  behavior, and any signals that fired. The dashboard redraws from it.
+  behavior, and any signals that fired. The dashboard makes its picture again from it.
 + **In (dashboard to engine):** a button sends a step-in command. The server
   hands it to the engine, which applies it at the head of the next frame, so the
-  change lands cleanly inside the loop, never in the middle of a step.
+  change comes in at a safe point of the loop, never in the middle of a step.
 
 ---
 
