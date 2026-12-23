@@ -47,6 +47,7 @@ namespace Animo {
         static ValidationResult? _validation;
         #pragma warning restore CS0414
         static readonly Dictionary<string, Persona> CACHE = new();
+        static List<Issue> _new_findings = new();
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public static Methods [verb]
@@ -60,6 +61,7 @@ namespace Animo {
             _root       = root;
             _validation = Validator.Validate(root: root);
             CACHE.Clear();
+            _new_findings = new List<Issue>(_validation.issues);
         }
 
         /// <summary>
@@ -104,8 +106,22 @@ namespace Animo {
             }
 
             if (_validation != null) _validation.Merge(other: stage2);
+            _new_findings.AddRange(stage2.issues);
             CACHE[template_id] = composed;
             return composed;
+        }
+
+        /// <summary>
+        /// Hands over the findings no one has taken yet: those of stage 1 after
+        /// `Initialize`, and those of stage 2 after the first `GetComposed` of a
+        /// template. Each finding is handed over once, so it is written once, not
+        /// once for each Agent. PersonaCache itself writes nothing (Q-S144).
+        /// </summary>
+        public static IReadOnlyList<Issue> TakeFindings() {
+            if (_new_findings.Count == 0) return System.Array.Empty<Issue>();
+            var taken = _new_findings;
+            _new_findings = new List<Issue>();
+            return taken;
         }
 
         /// <summary>
@@ -117,6 +133,7 @@ namespace Animo {
             _root = null;
             _validation = null;
             CACHE.Clear();
+            _new_findings = new List<Issue>();
         }
     }
 

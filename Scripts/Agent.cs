@@ -90,6 +90,8 @@ namespace Animo {
                 // Throws PersonaCacheNotInitializedException if Bootstrapper missed.
                 // Throws PersonaTemplateRejectedException if stage-2 validation failed.
                 var template = PersonaCache.GetComposed(_persona_template_id);
+                // What the check after the joining found (A019, A037 to A039), once for each template.
+                AnimoLog.WriteFindings(findings: PersonaCache.TakeFindings());
 
                 // Step 2 (Q-S64): Deep copy so runtime mutations stay isolated.
                 _composed_persona = template.DeepCopy();

@@ -384,7 +384,7 @@ classDiagram
 | `Animo.Core`  | `LockMode`       | an enum: Hard / Soft (v0.1.4)                                                        | public         |
 | `Animo`       | `Agent`          | a MonoBehaviour holder (keeps its own template cache)                                | public         |
 | `Animo`       | `Store`          | the one place every Agent is kept (a singleton)                                      | public         |
-| `Animo`       | `AnimoLog`       | writes a record                                                                      | public         |
+| `Animo`       | `AnimoLog`       | writes to the console of Unity; outside Unity, to the error output                   | public         |
 | `Animo`       | `Const`          | the fixed values of this domain                                                      | public static  |
 | `Animo.Tools` | `ScenarioRunner` | a simulator with no real device (v0.1.4)                                             | public         |
 | `Animo.Tools` | `TraceResult`    | what a simulation gave back (v0.1.4)                                                 | public         |
@@ -1527,7 +1527,7 @@ on an Agent whose own `Awake` never finished.
 | Step | What it does |
 | --- | --- |
 | 0 (Q-S112) | Should `_bus` be `null`, write one Warning, before signing up for anything — following §11.1's own promise. |
-| 1 (Q-S29 + Q-S38 + Q-S111) | Call `PersonaCache.GetComposed`. Should this throw `PersonaTemplateRejectedException` (a mistake in one template's own JSON, or a Stage 2 fail), write an Error, turn `enabled = false`, and return — the rest of the scene lives on. Should it throw `PersonaCacheNotInitializedException` (a real, build-level break), let it pass on, with no catch at all — the scene SHOULD fail to load, so the true cause is seen. (Q-S144) The one, true rule for `AnimoLog.Error`: `PersonaCache` **only ever throws**, with no call to `AnimoLog` at all; `Agent.Awake`'s own catch block is the one, true place that calls `AnimoLog.Error`, and it calls it only once — should both sides write it down, the very same failure would be written down twice, over the same root cause. |
+| 1 (Q-S29 + Q-S38 + Q-S111) | Call `PersonaCache.GetComposed`. Should this throw `PersonaTemplateRejectedException` (a mistake in one template's own JSON, or a Stage 2 fail), write an Error, turn `enabled = false`, and return — the rest of the scene lives on. Should it throw `PersonaCacheNotInitializedException` (a real, build-level break), let it pass on, with no catch at all — the scene SHOULD fail to load, so the true cause is seen. (Q-S144) The one, true rule for `AnimoLog.Error`: `PersonaCache` **only ever throws**, with no call to `AnimoLog` at all; `Agent.Awake`'s own catch block is the one, true place that writes down a template turned down, and it does so only once — should both sides write it down, the very same failure would be written down twice, over the same root cause. |
 | 2 (Q-S64) | Make a deep copy: `_composed_persona = template.DeepCopy()` — so this Agent holds its own state, free to change (the cached template stays shared, and comes to no harm). |
 | 3 (Q-S28 + Q-S59) | Put in place a value for `agent_id`, unique to this one, running thing: `$"{agent_id}_{GetInstanceID()}"`. This stays fixed only within one, single Unity session — a game played over a network must use its own, fixed source of id (say, a `NetworkObjectId`), never `GetInstanceID()`, for any message that crosses hosts. |
 | 4 (Q-S6 + Q-S22) | Register with `Animo.Store.Instance` — now proven to be its own, one-of-a-kind id. |
@@ -1610,8 +1610,9 @@ ever runs on the main thread).
 
 | Member | What it does |
 | --- | --- |
-| `Initialize(Root root)` | called once, when the game first starts. Runs `Validator.Validate(root)`, and keeps the finding; should this hold an error, `AnimoLog.Error` writes it down, but the caller still decides whether to stop the scene's own load. Clears the cache. |
-| `GetComposed(string template_id)` | a reader that composes only once. Should `Initialize` never have run, throws `PersonaCacheNotInitializedException` (Q-S111 — a build-level break, kept apart from a mistake in one template). Should no Persona hold this `template_id`, throws `PersonaTemplateRejectedException` (Q-S103 — never a broken, empty stand-in, which would crash later, further along). Otherwise, runs `Composer.Compose`, then `Validator.ValidateStage2` (folding its own finding into the whole); should Stage 2 hold an error, writes it down, and throws `InvalidOperationException` (Q-S38 — fail loud, but the caller may catch this, and turn off only the one Agent, keeping the scene alive). Once past all this, keeps the composed Persona in the cache, and gives it back. |
+| `Initialize(Root root)` | called once, when the game first starts. Runs `Validator.Validate(root)`, and keeps the findings for `TakeFindings`. It writes nothing, and does not stop: the caller decides that. Clears the cache. |
+| `TakeFindings()` | hands over the findings no one has taken yet: those of Stage 1 after `Initialize`, and those of Stage 2 after the first `GetComposed` of a template. Each is handed over once, so 100 Agents of one template write it once. |
+| `GetComposed(string template_id)` | a reader that composes only once. Should `Initialize` never have run, throws `PersonaCacheNotInitializedException` (Q-S111 — a build-level break, kept apart from a mistake in one template). Should no Persona hold this `template_id`, throws `PersonaTemplateRejectedException` (Q-S103 — never a broken, empty stand-in, which would crash later, further along). Otherwise, runs `Composer.Compose`, then `Validator.ValidateStage2` (folding its own finding into the whole); should Stage 2 hold an error, throws `PersonaTemplateRejectedException`, with each error in its message (Q-S38 — fail loud, but the caller may catch this, and turn off only the one Agent, keeping the scene alive). Once past all this, keeps the composed Persona in the cache, and gives it back. |
 | `ClearForTesting()` | clears the cache, the Root, and the kept finding — for tests. |
 
 The caller MUST make its own, deep copy of the Persona given back,
@@ -1650,6 +1651,13 @@ resting on the Phase 3 build), giving back a `Root`; then calls
 `Animo.PersonaCache.Initialize(root: root)`. After this, every
 Agent's own `Awake` may call, with no risk,
 `PersonaCache.GetComposed(template_id)`.
+
+**What the check found**: after `Initialize`, `Awake` gives
+`PersonaCache.TakeFindings()` to `AnimoLog.WriteFindings`, which
+writes one line for each finding, with its rule and its place: an
+Error is red in the console of Unity, a Warning is yellow, and an Info
+is a plain line. The game goes on. `Agent.Awake` does the same, right
+after `GetComposed`, for what Stage 2 found.
 
 **When the JSON cannot be read** (v0.1.5, Q-S133): should `Parse`
 throw, `Awake` writes one `AnimoLog.Error`, with the reason in it,

@@ -61,6 +61,9 @@ namespace Animo {
                 throw;  // re-throw: keep Unity's exception dialog + full stack trace
             }
             Animo.PersonaCache.Initialize(root: root);
+            // Tell the person who makes the game each fault of the file. The game goes on:
+            // a template with a fault after the joining is turned down by its own Agent.
+            AnimoLog.WriteFindings(findings: Animo.PersonaCache.TakeFindings());
         }
 
         void OnDestroy() {

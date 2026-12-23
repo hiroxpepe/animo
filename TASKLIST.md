@@ -31,6 +31,7 @@ change in as a commit.
 + [x] TASK-027 [PHASE-XX]: Build the sense of direction of a kind and a persona, for modio to read
 + [x] TASK-028 [PHASE-XX]: Hold the code, the schema, and the spec to one another by tests
 + [x] TASK-029 [PHASE-XX]: Test each rule of the Validator in one table, both ways
++ [x] TASK-030 [PHASE-XX]: Bring each message and each finding to the console of Unity
 
 ## Detail
 
@@ -350,3 +351,11 @@ Done on 2026-12-23, tests first (6 rows of the table were Red before the change)
 **What holds it now:** `Tests~/EditModeTests/Validator/RuleTableTests.cs`. Each row takes the same good file, breaks one thing, and asks for that one rule and no other; then it goes only as far as the rule lets it, and asks that the rule says nothing. A rule of the spec or of the code with no row turns a test Red.
 
 **What was Red, and is put right:** a value that is not a number (NaN) went past the range checks of `A006`, `A008`, `A010`, `A023` and `A028`; and `personas` set to null stopped the check itself, in place of giving `A001`.
+
+### TASK-030
+
+Done on 2026-12-23, tests first (6 of the new tests were Red before the change). No message of `animo` came to the console of Unity: `AnimoLog` gave each one only to a hook for tests, and `PersonaCache` kept what the Validator found in a private field no one could read.
+
+**What is built:** `AnimoLog` writes to `Debug` in Unity, and to the error output outside it; `PersonaCache.TakeFindings` hands over each finding once; and `AnimoBootstrapper` and `Agent` write them down at the start.
+
+**How it is tested:** `Tests~/EditModeTests/Helpers/UnityBuild.cs` builds `Scripts/` with `UNITY_5_3_OR_NEWER` set, against small stand-ins for Unity and Germio, and runs the `Awake` of each. So the files for Unity alone are built by a test too. The true console of Unity is still to be looked at once, on the PC of the master.
