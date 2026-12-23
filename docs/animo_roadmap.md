@@ -7,21 +7,21 @@
 > **Last updated**: after Phase 4 (Agent, Store, AnimoLog, Runner, and
 > Trace all found built and tested in the real code)
 > **Author**: STUDIO MeowToon — h.adachi
-> **Companion spec**: [`animo_spec_v0.1.5_EN.md`](animo_spec_v0.1.5_EN.md)
+> **The spec it goes with**: [`animo_spec_v0.1.5_EN.md`](animo_spec_v0.1.5_EN.md)
 
 ---
 
 ## Table of Contents
 
 1. [Guiding Idea](#1-guiding-idea)
-2. [Phase Overview](#2-phase-overview)
+2. [The Phases in One Table](#2-the-phases-in-one-table)
 3. [Phase 1 — Spec FIX (v0.1.4-design)](#3-phase-1--spec-fix-v014-design)
 4. [Phase 2 — Schema and Test Foundation (v0.2.0-test)](#4-phase-2--schema-and-test-foundation-v020-test)
 5. [Phase 3 — Core Implementation and Zero-GC Proof (v0.3.0)](#5-phase-3--core-implementation-and-zero-gc-proof-v030)
-6. [Phase 4 — Unity Integration and CLI (v0.4.0)](#6-phase-4--unity-integration-and-cli-v040)
-7. [Phase 5 — Scale and Stress Test (v0.5.0-beta)](#7-phase-5--scale-and-stress-test-v050-beta)
-8. [Phase 6 — G+B+A Integration (v0.6.0-beta)](#8-phase-6--gba-integration-v060-beta)
-9. [Phase 7 — Documentation and LLM Prompt Set (v0.9.0-rc)](#9-phase-7--documentation-and-llm-prompt-set-v090-rc)
+6. [Phase 4 — Joining to Unity, and the CLI (v0.4.0)](#6-phase-4--joining-to-unity-and-the-cli-v040)
+7. [Phase 5 — The Test of Scale and Stress (v0.5.0, `beta`)](#7-phase-5--the-test-of-scale-and-stress-v050-beta)
+8. [Phase 6 — G+B+A Joined (v0.6.0, `beta`)](#8-phase-6--gba-joined-v060-beta)
+9. [Phase 7 — Papers and LLM Prompt Set (v0.9.0, `rc`)](#9-phase-7--papers-and-llm-prompt-set-v090-rc)
 10. [Phase 8 — Release (v1.0.0)](#10-phase-8--release-v100)
 11. [Cross-Phase Quality Gates](#11-cross-phase-quality-gates)
 12. [Risk Register](#12-risk-register)
@@ -42,7 +42,7 @@ This is not a "0.x catches up on features, then we call it 1.0" plan. It is a **
 ❌ "Build → run in Unity → fix bugs as they show up" (loose and late)
 ```
 
-This wastes time on the slow Unity round-trip and lets logic bugs sneak past as "performance issues" or vice versa.
+This wastes time on the slow Unity round-trip and lets a logic bug be taken for a "performance issue", or the other way round.
 
 ### 1.3 Pattern We Adopt
 
@@ -53,10 +53,10 @@ This wastes time on the slow Unity round-trip and lets logic bugs sneak past as 
 The flow is:
 
 1. Lock the JSON schema as the contract.
-2. Build a pure-C# test harness that mocks Unity (`Animo.Tests.MiniUnity`).
+2. Build a pure-C# test harness that stands in for Unity (`Animo.Tests.MiniUnity`).
 3. Write Red tests covering all decision tables and edge cases.
 4. Implement core to turn Red into Green.
-5. Prove zero-GC mathematically with micro-benchmarks.
+5. Prove zero-GC with numbers, by small benchmarks.
 6. Only then bring it into Unity.
 7. Stress test, then integrate, then document, then release.
 
@@ -80,18 +80,18 @@ flowchart LR
 
 ---
 
-## 2. Phase Overview
+## 2. The Phases in One Table
 
-| Phase | Version         | Theme                                    | Status             | Exit Criteria (Proof)                                                   |
-| ----- | --------------- | ---------------------------------------- | ------------------ | ----------------------------------------------------------------------- |
-| **1** | `v0.1.4-design` | Spec FIX and operational pattern         | Complete           | EN/JP spec + 59 mermaid diagrams build-checked                          |
-| **2** | `v0.2.0-test`   | Schema definition + pure C# test harness | Complete           | All test cases Red. Schema validates 3 sample JSONs.                    |
-| **3** | `v0.3.0`        | Core impl + zero-GC proof                | Complete           | All tests Green. `GC.Alloc == 0` in `Live(delta_time)` over 100K calls. |
-| **4** | `v0.4.0`        | Unity integration + CLI tool             | Complete           | `animo-runner` CLI runs from terminal. `Animo.Agent` works in Unity.    |
-| **5** | `v0.5.0-beta`   | Scale and stress test                    | pending a real run | 100 agents, 60 fps stable in empty scene. 1-hour soak: no leak.         |
-| **6** | `v0.6.0-beta`   | G+B+A integration + 3 demos              | pending Phase 5    | Three genre demos run with `Lock` and `frustration` working.            |
-| **7** | `v0.9.0-rc`     | Docs and LLM prompt set                  | pending Phase 6    | Tutorial works. LLM produces a valid `animo.json` from a prompt.        |
-| **8** | `v1.0.0`        | Stable release                           | pending Phase 7    | Tag pushed. Release notes published. Semver applies from now.           |
+| Phase | Version | Theme | Status | What Ends It (Proof) |
+| --- | --- | --- | --- | --- |
+| **1** | `v0.1.4-design` | Spec FIX and pattern of use | Complete | EN/JP spec + 59 Mermaid diagrams build-checked |
+| **2** | `v0.2.0-test` | Schema definition + pure C# test harness | Complete | All test cases Red. Schema takes 3 sample JSONs. |
+| **3** | `v0.3.0` | The core + zero-GC proof | Complete | All tests Green. `GC.Alloc == 0` in `Live(delta_time)` over 100K calls. |
+| **4** | `v0.4.0` | Joining to Unity + CLI tool | Complete | `animo-runner` CLI runs from the command line. `Animo.Agent` works in Unity. |
+| **5** | `v0.5.0-beta` | Test of scale and stress | pending a real run | 100 agents, 60 fps stable in empty scene. 1-hour soak: no leak. |
+| **6** | `v0.6.0-beta` | G+B+A joined + 3 samples | pending Phase 5 | Three genre samples run with `Lock` and `frustration` working. |
+| **7** | `v0.9.0-rc` | Docs and LLM prompt set | pending Phase 6 | The first guide works. LLM produces a correct `animo.json` from a prompt. |
+| **8** | `v1.0.0` | Stable release | pending Phase 7 | Tag pushed. Release notes published. Version numbers now have a fixed meaning (`Semantic Versioning`). |
 
 ### 2.1 Time-Effort Distribution (rough)
 
@@ -118,30 +118,30 @@ Phase 2 and 3 take half of the total. This is on purpose. The proof has to hold 
 
 + Lock all design decisions in writing.
 + Burn out every logic, math, and performance hole found during four rounds of Gemini Pro critique.
-+ Define operational patterns: `Lock`, `frustration`, `ScenarioRunner`.
++ Define the patterns of use: `Lock`, `frustration`, `ScenarioRunner`.
 
-### 3.2 Deliverables (already done)
+### 3.2 What Comes Out (already done)
 
 > **Note**: The spec files listed below were the Phase 1 output. Phase 2-4
-> superseded them with `animo_spec_v0.1.5_EN.md` / `animo_spec_v0.1.5_JP.md`
-> after Gemini adversarial review (Q-S1..Q-S151). The v0.1.4 files no longer
-> exist in the repo; use the v0.1.5 successors for any current reference.
+> put `animo_spec_v0.1.5_EN.md` and `animo_spec_v0.1.5_JP.md` in their place
+> after Gemini hard review (Q-S1..Q-S151). The v0.1.4 files no longer
+> exist in the repository; use the v0.1.5 files for any current reference.
 
-| Artifact                                      | Location                          |
-| --------------------------------------------- | --------------------------------- |
-| English specification (reference, superseded) | `docs/animo_spec_v0.1.5_EN.md`    |
-| Japanese specification (superseded)           | `docs/animo_spec_v0.1.5_JP.md`    |
-| README                                        | `README.md`                       |
-| LICENSE (MIT)                                 | `LICENSE`                         |
-| Git history                                   | 7 commits, `3b8f3b4` to `1e7c082` |
+| File | Location |
+| --- | --- |
+| English specification (the reference) | `docs/animo_spec_v0.1.5_EN.md` |
+| Japanese specification | `docs/animo_spec_v0.1.5_JP.md` |
+| First page | `README.md` |
+| LICENSE (MIT) | `LICENSE` |
+| History in `git` | 7 commits, `3b8f3b4` to `1e7c082` |
 
-### 3.3 Phase 1 Exit Checklist
+### 3.3 Phase 1 End Checklist
 
 + [x] All four rounds of Gemini critique addressed.
 + [x] Spec covers: Maslow dynamic suppression, Pre-cache Principle, Commitment, Lock API, frustration Need, ScenarioRunner.
 + [x] All 59 Mermaid diagrams build-check pass.
-+ [x] EN version is the implementation reference.
-+ [x] License is MIT and applied consistently.
++ [x] The English version is the implementation reference.
++ [x] License is MIT and applied the same way everywhere.
 + [x] Repository is OSS-ready.
 
 ---
@@ -152,22 +152,22 @@ Phase 2 and 3 take half of the total. This is on purpose. The proof has to hold 
 
 ### 4.1 Goal
 
-Build the foundation that lets us **burn out every flaw before Unity**:
+Build the foundation that lets the maker **burn out every fault before Unity**:
 
 1. Lock the **`animo.schema.json`** as the JSON contract that the LLM and the runtime both honor.
-2. Build a pure-C# **`Animo.Tests.MiniUnity`** harness that mocks `MonoBehaviour`, `GameObject`, and `Bus`.
+2. Build a pure-C# **`Animo.Tests.MiniUnity`** harness that stands in for `MonoBehaviour`, `GameObject`, and `Bus`.
 3. Write **Red tests** for every decision table and edge case derived from the spec.
-4. Find and resolve all **spec ambiguities** that surface while writing tests.
+4. Find and resolve all **open points of the spec** that are seen while writing tests.
 
 ### 4.2 Why This Phase Exists
 
 Skipping this phase means:
 
-+ The LLM produces invalid JSON that the runtime accepts but mishandles.
++ The LLM produces wrong JSON that the runtime takes, and then uses in the wrong way.
 + Bugs in `Awake` lifecycle and `Update` chattering can only be found inside Unity (slow round-trip).
-+ We discover spec holes mid-implementation and have to redesign.
++ We see the holes of the spec in the middle of the build, and have to design again.
 
-This phase pays a heavy upfront cost and avoids all of that.
+This phase has a high cost at the start. It pays: none of that then takes place.
 
 ### 4.3 Phase 2 Task Map
 
@@ -189,19 +189,19 @@ flowchart TB
 
 ### 4.4 Task 2-1 — `animo.schema.json` Construction
 
-**Goal**: One JSON Schema file (`schemas/animo.schema.json`) that an LLM can read and produce a valid `animo.json` against, with no runtime help.
+**Goal**: One JSON Schema file (`schemas/animo.schema.json`) that an LLM can read and produce a correct `animo.json` against, with no runtime help.
 
 #### 4.4.1 Sub-tasks
 
 + [ ] **2-1-a** Define the root structure (`schema_version`, `kinds`, `personas`).
 + [ ] **2-1-b** Define `Kind` and `Persona` shapes (`additionalProperties: false`).
-+ [ ] **2-1-c** Define numeric ranges:
++ [ ] **2-1-c** Define number ranges:
   + `needs.*`: 0.0 to 100.0
   + `actions[].tier`: 1 to 5
   + `actions[].exponent`: 0.1 to 5.0
   + `influences[].coefficient`: -1.0 to 1.0
   + `suppression.tier2..5`: 0.0 to 1.0
-  + `commitment.bonus`: 0.0 to 100.0 (range is opinionated; 30 triggers A028)
+  + `commitment.bonus`: 0.0 to 100.0 (the range is our own choice; more than 30 triggers A028)
 + [ ] **2-1-d** Define `pattern` for snake_case (`agent_id`, `kind_id`, `actions[].id`).
 + [ ] **2-1-e** Mark required fields (`actions[].need` is required since v0.1.1).
 + [ ] **2-1-f** Add `enum` for `schema_version`: `["1.3", "1.4"]`.
@@ -226,8 +226,8 @@ flowchart TB
 
 + [ ] Schema file created at `schemas/animo.schema.json`.
 + [ ] All Animo.Model classes have a `$defs` entry.
-+ [ ] All numeric ranges match `Animo.Const` values.
-+ [ ] snake_case patterns enforced where required (A002, A003).
++ [ ] All number ranges match `Animo.Const` values.
++ [ ] snake_case patterns are checked where they are needed (A002, A003).
 + [ ] `actions[].need` is marked required.
 + [ ] `additionalProperties: false` on every defined object.
 + [ ] All three sample JSONs from §20 pass schema validation.
@@ -244,7 +244,7 @@ ajv validate -s schemas/animo.schema.json -d examples/shiori.json
 
 ### 4.5 Task 2-2 — `Animo.Tests.MiniUnity` Harness
 
-**Goal**: A pure-C# test harness that simulates Unity's `MonoBehaviour` lifecycle without loading Unity. EditMode tests can call `Awake`, `Update`, `OnDestroy` directly. PlayMode is not needed for most logic.
+**Goal**: A pure-C# test harness that simulates Unity's `MonoBehaviour` lifecycle without loading Unity. EditMode tests can call `Awake`, `Update`, `OnDestroy` directly. `PlayMode` is not needed for most logic.
 
 #### 4.5.1 What MiniUnity Provides
 
@@ -283,13 +283,13 @@ namespace Animo.Tests.MiniUnity {
 
 #### 4.5.2 Sub-tasks
 
-+ [ ] **2-2-a** Create `Tests~/MiniUnity/` directory and asmdef.
++ [ ] **2-2-a** Create `Tests~/MiniUnity/` folder and `asmdef`.
 + [ ] **2-2-b** Implement `MockGameObject` with `AddComponent` / `GetComponent`.
-+ [ ] **2-2-c** Implement `MockMonoBehaviour` with virtual `Awake` / `Update` / `OnDestroy`.
++ [ ] **2-2-c** Implement `MockMonoBehaviour` with `Awake` / `Update` / `OnDestroy`.
 + [ ] **2-2-d** Implement `MockBus` with `Publish` recording and `Reset`.
-+ [ ] **2-2-e** Implement `MockTime` with controllable `deltaTime`.
++ [ ] **2-2-e** Implement `MockTime` with a `deltaTime` that the test sets.
 + [ ] **2-2-f** Implement `MockScene` with `Tick(delta_time)` that advances all objects.
-+ [ ] **2-2-g** Write 3 self-tests for MiniUnity (otherwise the harness is unverified):
++ [ ] **2-2-g** Write 3 self-tests for MiniUnity (otherwise the harness is not checked):
   + lifecycle order: `Awake → Update × N → OnDestroy`
   + `MockBus.published_signals` records in order
   + `MockTime.Step` advances all `Update` calls
@@ -299,7 +299,7 @@ namespace Animo.Tests.MiniUnity {
 + [ ] `Animo.Tests.MiniUnity.asmdef` exists, no `UnityEngine` reference.
 + [ ] `MockGameObject` supports multiple components.
 + [ ] `MockMonoBehaviour` lifecycle hooks fire in correct order.
-+ [ ] `MockBus.published_signals` is verifiable.
++ [ ] `MockBus.published_signals` can be checked.
 + [ ] `MockTime` is independent of real time.
 + [ ] `MockScene.Tick` calls `Update` on all active components in registration order.
 + [ ] 3 self-tests for MiniUnity all Green.
@@ -352,22 +352,22 @@ Tests~/EditModeTests/
 
 #### 4.6.2 Decision Table Method
 
-For each Validator rule, edge case, and behavior path, the developer writes:
+For each Validator rule, edge case, and behavior path, the maker writes:
 
 1. **A decision table** (Markdown) listing input combinations and expected results.
 2. **A test method per row** of the table, named after the row.
 
 Example for `A025_CycleDetectionTests.cs`:
 
-| #   | Has A→B | Has B→A | Has A→C→A | Has self A→A         | Expected   |
-| --- | ------- | ------- | --------- | -------------------- | ---------- |
-| 1   | ×       | ×       | ×         | ×                    | Pass       |
-| 2   | ○       | ×       | ×         | ×                    | Pass       |
-| 3   | ○       | ○       | ×         | ×                    | Error A025 |
-| 4   | ○       | ×       | ○         | ×                    | Error A025 |
-| 5   | ×       | ×       | ×         | ○                    | Error A025 |
-| 6   | ○       | ○       | ○         | ×                    | Error A025 |
-| 7   | ○       | ×       | ×         | × (independent DAGs) | Pass       |
+| # | Has A→B | Has B→A | Has A→C→A | Has self A→A | Expected |
+| --- | --- | --- | --- | --- | --- |
+| 1 | × | × | × | × | Pass |
+| 2 | ○ | × | × | × | Pass |
+| 3 | ○ | ○ | × | × | Error A025 |
+| 4 | ○ | × | ○ | × | Error A025 |
+| 5 | × | × | × | ○ | Error A025 |
+| 6 | ○ | ○ | ○ | × | Error A025 |
+| 7 | ○ | × | × | × (independent DAGs) | Pass |
 
 ```csharp
 [TestFixture]
@@ -384,23 +384,23 @@ public class A025_CycleDetectionTests {
 
 #### 4.6.3 Edge Case Catalog (cross-class)
 
-| Category       | Cases                                                                             |
-| -------------- | --------------------------------------------------------------------------------- |
-| **Numeric**    | NaN, +Infinity, -Infinity, +0.0, -0.0, max float, min float, denormals            |
-| **Empty**      | empty string `""`, empty array `[]`, empty object `{}`, missing field             |
-| **Null**       | null reference, null string                                                       |
-| **Bounds**     | range min, range min - epsilon, range max, range max + epsilon                    |
-| **Volume**     | 0 elements, 1 element, 1000 elements, 10000 elements                              |
-| **Duplicates** | same `id` twice in array, same `kind_id` twice in `kind_ids`                      |
-| **Time**       | `delta_time = 0`, `delta_time < 0`, `delta_time = NaN`, `delta_time = very large` |
-| **Encoding**   | Unicode in `agent_id` (must fail snake_case)                                      |
-| **Order**      | reversed `influences` order (must produce same EffectiveNeeds after topo sort)    |
+| Category | Cases |
+| --- | --- |
+| **Numbers** | NaN, +Infinity, -Infinity, +0.0, -0.0, max float, min float, the very small floats near 0 |
+| **Empty** | empty string `""`, empty array `[]`, empty object `{}`, missing field |
+| **Null** | null reference, null string |
+| **Bounds** | range min, range min - epsilon, range max, range max + epsilon |
+| **Volume** | 0 elements, 1 element, 1000 elements, 10000 elements |
+| **Same twice** | same `id` twice in array, same `kind_id` twice in `kind_ids` |
+| **Time** | `delta_time = 0`, `delta_time < 0`, `delta_time = NaN`, `delta_time = very large` |
+| **Letters** | Unicode in `agent_id` (must fail snake_case) |
+| **Order** | reversed `influences` order (must produce same EffectiveNeeds after topo sort) |
 
 Each cross-class edge case becomes a row in `EdgeCases/`.
 
 #### 4.6.4 Sub-tasks
 
-+ [ ] **2-3-a** Create `Tests~/EditModeTests/` directory and asmdef.
++ [ ] **2-3-a** Create `Tests~/EditModeTests/` folder and `asmdef`.
 + [ ] **2-3-b** Write decision table for each Validator rule (A000–A032) — 33 tables.
 + [ ] **2-3-c** Implement Validator test classes (33 files, 80+ test methods total).
 + [ ] **2-3-d** Write decision table for `Composer` (deep copy, cascade, missing-Need fill).
@@ -415,16 +415,16 @@ Each cross-class edge case becomes a row in `EdgeCases/`.
 + [x] All 33 Validator decision tables written up (once in the
       original test plan, now folded into the real, running test set).
 + [ ] All Validator test classes exist with named test methods.
-+ [ ] Composer decision table documented and implemented.
-+ [ ] Engine 5-step decision tables documented and implemented.
-+ [ ] Edge case catalog documented and implemented.
-+ [ ] Total test methods ≥ 180. (See §11 for rationale.)
++ [ ] Composer decision table written up and implemented.
++ [ ] Engine 5-step decision tables written up and implemented.
++ [ ] Edge case catalog written up and implemented.
++ [ ] Total test methods ≥ 180. (§11 has the reason.)
 + [ ] All tests are Red (no false Green).
 + [ ] Test naming follows `[A025_]Case03_DirectCycle_FailsA025` pattern.
 
 #### 4.6.6 Proof of Completion
 
-NUnit runner output shows:
+The output of NUnit shows:
 
 ```text
 Tests run: 180+, Passed: 3 (MiniUnity self-tests), Failed: 177+
@@ -432,54 +432,54 @@ Tests run: 180+, Passed: 3 (MiniUnity self-tests), Failed: 177+
 
 That is the **Red baseline**. Commit it as `git tag v0.2.0-red-baseline`.
 
-### 4.7 Task 2-4 — Spec Ambiguity Resolution
+### 4.7 Task 2-4 — Spec Open Points Settled
 
-**Goal**: While writing tests, every undefined behavior gets surfaced and resolved. Patches go into a `v0.1.5` spec patch.
+**Goal**: While writing tests, every behavior the spec does not fix is seen and settled. Changes go into a `v0.1.5` spec change.
 
-#### 4.7.1 Known Ambiguities (already identified)
+#### 4.7.1 Known Open Points (already identified)
 
 These have no answer in v0.1.4. They must be resolved here.
 
-| #   | Ambiguity                                            | Proposed default                | Decision |
-| --- | ---------------------------------------------------- | ------------------------------- | -------- |
-| Q1  | `Affect("hunger", float.NaN)`                        | reject silently with Warning    | TBD      |
-| Q2  | `Affect("hunger", float.PositiveInfinity)`           | clamp to 100                    | TBD      |
-| Q3  | `Affect("undefined_need", +10)`                      | log Warning, no-op              | TBD      |
-| Q4  | `Affect("", +10)`                                    | throw `ArgumentException`       | TBD      |
-| Q5  | `Affect(null, +10)`                                  | throw `ArgumentNullException`   | TBD      |
-| Q6  | empty `actions[]` after composition                  | A011a Error                     | TBD      |
-| Q7  | duplicate in `kind_ids` (`["goblin", "goblin"]`)     | dedupe with Warning             | TBD      |
-| Q8  | negative `commitment.bonus`                          | A012-style range Error          | TBD      |
-| Q9  | `Lock(duration: 0)`                                  | immediate Unlock                | TBD      |
-| Q10 | `Lock(duration: -1.0)`                               | throw `ArgumentException`       | TBD      |
-| Q11 | `Live(delta_time: 0)`                                | no-op, return                   | TBD      |
-| Q12 | `Live(delta_time: -0.5)`                             | clamp to 0 with Warning         | TBD      |
-| Q13 | `Live(delta_time: float.NaN)`                        | throw `ArgumentException`       | TBD      |
-| Q14 | `Lock` called while already locked                   | extend duration vs replace      | TBD      |
-| Q15 | `Unlock` called while not locked                     | no-op                           | TBD      |
-| Q16 | `force_reset` called while `is_locked = true` (Hard) | ignored, but Need still updates | TBD      |
-| Q17 | `Affect` called from background thread               | thread-safety contract?         | TBD      |
+| # | Open point | Proposed default | Decision |
+| --- | --- | --- | --- |
+| Q1 | `Affect("hunger", float.NaN)` | reject with no error, but a Warning | to be settled |
+| Q2 | `Affect("hunger", float.PositiveInfinity)` | clamp to 100 | to be settled |
+| Q3 | `Affect("undefined_need", +10)` | log Warning, do nothing | to be settled |
+| Q4 | `Affect("", +10)` | throw `ArgumentException` | to be settled |
+| Q5 | `Affect(null, +10)` | throw `ArgumentNullException` | to be settled |
+| Q6 | empty `actions[]` after composition | A011a Error | to be settled |
+| Q7 | the same id twice in `kind_ids` (`["goblin", "goblin"]`) | keep one, with a Warning | to be settled |
+| Q8 | negative `commitment.bonus` | A012-style range Error | to be settled |
+| Q9 | `Lock(duration: 0)` | immediate Unlock | to be settled |
+| Q10 | `Lock(duration: -1.0)` | throw `ArgumentException` | to be settled |
+| Q11 | `Live(delta_time: 0)` | do nothing, return | to be settled |
+| Q12 | `Live(delta_time: -0.5)` | clamp to 0 with Warning | to be settled |
+| Q13 | `Live(delta_time: float.NaN)` | throw `ArgumentException` | to be settled |
+| Q14 | `Lock` called while already locked | extend duration vs replace | to be settled |
+| Q15 | `Unlock` called while not locked | do nothing | to be settled |
+| Q16 | `force_reset` called while `is_locked = true` (Hard) | ignored, but Need still updates | to be settled |
+| Q17 | `Affect` called from background thread | thread-safety contract? | to be settled |
 
 #### 4.7.2 Sub-tasks
 
-+ [ ] **2-4-a** Catalog all ambiguities found while writing tests.
-+ [ ] **2-4-b** For each ambiguity, write a proposed answer with one-line reason.
++ [ ] **2-4-a** Catalog all open points found while writing tests.
++ [ ] **2-4-b** For each open point, write a proposed answer with one-line reason.
 + [ ] **2-4-c** Bring the list to user for Yes/No decision per item.
-+ [ ] **2-4-d** Patch the EN spec into `animo_spec_v0.1.5_EN.md` (and JP).
++ [ ] **2-4-d** Change the English spec into `animo_spec_v0.1.5_EN.md` (and the Japanese one).
 + [ ] **2-4-e** Update `animo.schema.json` if any field range changes.
-+ [ ] **2-4-f** Bump `Const.CURRENT_SCHEMA_VERSION` if needed.
++ [ ] **2-4-f** Raise `Const.CURRENT_SCHEMA_VERSION` if needed.
 + [ ] **2-4-g** Re-run all Red tests; new tests must still be Red, old ones must remain consistent.
 
 #### 4.7.3 Task 2-4 Checklist
 
-+ [ ] Every ambiguity has a final answer (no `TBD` left in the table).
-+ [ ] EN spec updated (v0.1.5) — if needed.
-+ [ ] JP spec updated (v0.1.5) — if needed.
++ [ ] Every open point has a final answer (no "to be settled" left in the table).
++ [ ] English spec updated (v0.1.5) — if needed.
++ [ ] Japanese spec updated (v0.1.5) — if needed.
 + [ ] Schema updated.
 + [ ] Tests updated to reflect resolved decisions.
 + [ ] Decision log committed under `docs/decisions/v0.1.5_ambiguity_resolution.md`.
 
-### 4.8 Task 2-5 — `asmdef` and Empty Stubs
+### 4.8 Task 2-5 — `asmdef` and Empty Empty Methods
 
 **Goal**: The project compiles. Tests can resolve types. Tests are still Red, but **compile errors are not what makes them Red**.
 
@@ -502,20 +502,20 @@ These have no answer in v0.1.4. They must be resolved here.
 + [ ] Test runner output shows expected Red count.
 + [ ] No `Could not load type` errors.
 
-### 4.9 Task 2-6 — Phase 2 Exit Gate
+### 4.9 Task 2-6 — Phase 2 End Gate
 
-**Goal**: Before moving to Phase 3, verify everything is in place.
+**Goal**: Before moving to Phase 3, check everything is in place.
 
 #### 4.9.1 Phase 2 Final Checklist
 
-+ [ ] `animo.schema.json` exists and validates 3 sample JSONs.
++ [ ] `animo.schema.json` exists and takes 3 sample JSONs.
 + [ ] `Animo.Tests.MiniUnity` exists with 3 self-tests Green.
 + [x] All decision tables written up (folded into the real test set now).
 + [ ] Total test count ≥ 180; non-MiniUnity tests are 100% Red.
-+ [ ] All spec ambiguities resolved (no `TBD` left).
-+ [ ] Spec patched to v0.1.5 if any ambiguity decision changed semantics.
-+ [ ] Project compiles cleanly with `Animo.asmdef` and stubs.
-+ [ ] Git tag `v0.2.0-red-baseline` is pushed.
++ [ ] All open points of the spec are settled (no "to be settled" left).
++ [ ] Spec changed to v0.1.5 if the answer to an open point changed the meaning.
++ [ ] The project compiles, with no error, with `Animo.asmdef` and empty methods.
++ [ ] The tag `v0.2.0-red-baseline` is pushed.
 + [ ] `CHANGELOG.md` started with Phase 2 entry.
 
 #### 4.9.2 Proof of Phase 2
@@ -538,12 +538,12 @@ All three must succeed. Then Phase 3 starts.
 
 ### 4.10 Phase 2 Risk Notes
 
-| Risk                                             | Mitigation                                                                                                        |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Test count balloons past 300 with edge cases     | Group similar edges into parameterized tests (`[TestCase]`). Keep readability.                                    |
-| MiniUnity grows complex and itself becomes buggy | Self-tests catch this. Keep MiniUnity ≤ 500 LOC.                                                                  |
-| Spec ambiguity resolution stalls                 | Set a hard rule: "If undecided after 24h, pick the conservative option (throw exception). Document and move on."  |
-| Schema and Validator drift                       | Validator is the single source of truth for runtime. Schema is regenerated from `Const.cs` ranges where possible. |
+| Risk | Mitigation |
+| --- | --- |
+| Test count goes up past 300 with edge cases | Group similar edges into one test with many inputs (`[TestCase]`). Keep them easy to read. |
+| MiniUnity grows hard to follow and has bugs of its own | Self-tests catch this. Keep MiniUnity ≤ 500 LOC. |
+| The settling of open points stops | Set a hard rule: "If it is not settled after 24 hours, take the safe way (throw an exception). Write it down and move on." |
+| Schema and Validator drift | Validator is the single source of truth for runtime. Schema is made again from `Const.cs` ranges where possible. |
 
 ---
 
@@ -553,11 +553,11 @@ All three must succeed. Then Phase 3 starts.
 
 ### 5.1 Goal
 
-Turn every Red test into Green by implementing the core. **Then prove that `Live(delta_time)` allocates zero bytes per call**. This is the moment the Pre-cache Principle (§16.3 of spec) gets verified, not just claimed.
+Turn every Red test into Green by implementing the core. **Then prove that `Live(delta_time)` takes no new memory per call**. This is the moment the Pre-cache Principle (§16.3 of spec) gets checked, not just claimed.
 
 ### 5.2 Why Zero-GC Proof Matters Here
 
-In Phase 5 we will run 100 agents at 60 fps. If GC fires even rarely, frame spikes ruin the experience. **The spec promises zero allocation in the hot path.** The promise must be machine-verified before Unity ever touches the code. If we discover a leak in Phase 5, we tear down the core. Catching it here costs nothing.
+In Phase 5 we will run 100 agents at 60 fps. If GC fires even rarely, one slow frame ruins the experience. **The spec promises zero allocation in the hot path.** The promise must be checked by a machine before Unity ever touches the code. If we see a leak in Phase 5, we tear down the core. Catching it here costs nothing.
 
 ### 5.3 Phase 3 Task Map
 
@@ -590,19 +590,19 @@ flowchart TB
   4. Fill missing Need keys with 0.0 (with Warning).
   5. Build the `_need_index` Dictionary at construction.
   6. Cache `internal int need_index` on every `Action` and `Threshold`.
-+ [ ] **3-1-e** Verify `ComposerTests.DeepCopyTests` are Green.
-+ [ ] **3-1-f** Verify `ComposerTests.KindCascadeTests` are Green.
-+ [ ] **3-1-g** Verify `ComposerTests.MissingNeedFillTests` are Green.
-+ [ ] **3-1-h** Verify `ComposerTests.MultiKindMergeTests` are Green.
++ [ ] **3-1-e** Check `ComposerTests.DeepCopyTests` are Green.
++ [ ] **3-1-f** Check `ComposerTests.KindCascadeTests` are Green.
++ [ ] **3-1-g** Check `ComposerTests.MissingNeedFillTests` are Green.
++ [ ] **3-1-h** Check `ComposerTests.MultiKindMergeTests` are Green.
 
 #### 5.4.2 Implementation Notes
 
-+ Deep copy method: write it by hand for Performance. Do **not** use `JsonConvert.SerializeObject` round-trip — it allocates and is slow.
-+ The deep copy runs **once per Agent at Awake**, not in the hot path. Hand-coded clarity beats reflection speed here.
++ Deep copy method: write it by hand for Performance. Do **not** use `JsonConvert.SerializeObject` round-trip — it takes new memory and is slow.
++ The deep copy runs **once per Agent at Awake**, not in the hot path. Code that is clear and written by hand is better than reflection speed here.
 
 #### 5.4.3 Task 3-1 Checklist
 
-+ [ ] All `Animo.Model` classes serialize and deserialize cleanly.
++ [ ] All `Animo.Model` classes go out to JSON and come back without a fault.
 + [ ] `Composer.Compose` produces a Persona with no shared references to the input.
 + [ ] All Composer-related tests Green.
 + [ ] `internal int need_index` is set on every `Action` and `Threshold`.
@@ -616,32 +616,32 @@ flowchart TB
 + [ ] **3-2-a** Implement `ValidationResult`, `ValidationLevel`, `ValidationIssue`, `Location` types.
 + [ ] **3-2-b** Implement `Validator.Validate(Root root) → ValidationResult`.
 + [ ] **3-2-c** Implement rules A000–A012 (structure and range).
-+ [ ] **3-2-d** Implement rules A013–A019 (consistency and format).
++ [ ] **3-2-d** Implement rules A013–A019 (if the parts agree, and the format).
 + [ ] **3-2-e** Implement rules A020a/b/c (cross-field).
-+ [ ] **3-2-f** Implement A021 (schema_version: accept "1.3" or "1.4" — or "1.5" if spec patched).
++ [ ] **3-2-f** Implement A021 (schema_version: accept "1.3" or "1.4" — or "1.5" if spec changed).
 + [ ] **3-2-g** Implement A022–A024 (action constraints).
-+ [ ] **3-2-h** Implement A025 (cycle detection — Error since v0.1.2). Use Tarjan or DFS-coloring.
-+ [ ] **3-2-i** Implement A026, A027 as informational rules (already enforced by Engine logic).
++ [ ] **3-2-h** Implement A025 (find a cycle — Error since v0.1.2). Use Tarjan or DFS-coloring.
++ [ ] **3-2-i** Implement A026, A027 as rules that only tell (the Engine logic holds them already).
 + [ ] **3-2-j** Implement A028 (commitment.bonus > 30 Warning).
 + [ ] **3-2-k** Implement A029 (commitment missing + multiple actions Warning).
-+ [ ] **3-2-l** Implement A030 (frustration unused Warning).
++ [ ] **`3-2-l`** Implement A030 (frustration not used Warning).
 + [ ] **3-2-m** Implement A031 (Lock duration > 30s Warning — runtime).
 + [ ] **3-2-n** Implement A032 (fallback Action info).
-+ [ ] **3-2-o** Verify all 80+ Validator tests Green.
++ [ ] **`3-2-o`** Check all 80+ Validator tests Green.
 
 #### 5.5.2 Implementation Notes
 
-+ Validator is the **single source of truth at runtime**. The Schema enforces JSON shape. The Validator enforces semantics.
-+ A025 cycle detection is a DAG check on the `influences` graph. Throw a clear error message: `"Cycle: fear → confidence → fear"`.
++ Validator is the **single source of truth at runtime**. The Schema checks the JSON shape. The Validator checks what it means.
++ A025 looks for a cycle with a DAG check on the `influences` graph. Throw a clear error message: `"Cycle: fear → confidence → fear"`.
 + A031 fires from `Engine.Lock`, not from `Validator.Validate`. It logs a Warning at runtime.
 
 #### 5.5.3 Task 3-2 Checklist
 
-+ [ ] Every rule A000–A032 implemented (or marked deprecated for A017).
++ [ ] Every rule A000–A032 implemented (or marked as not in use, for A017).
 + [ ] All 80+ Validator tests Green.
 + [ ] Validator throws no exceptions; it returns a `ValidationResult`.
 + [ ] Error messages mention the rule ID (`[A025] cycle detected: ...`).
-+ [ ] Cycle detection runs in O(V + E) time.
++ [ ] The look for a cycle runs in `O(V + E)` time.
 
 ### 5.6 Task 3-3 — `Engine` (Live, Affect, Lock)
 
@@ -660,12 +660,12 @@ flowchart TB
 + [ ] **3-3-i** Implement `is_locked` and `locked_behavior`.
 + [ ] **3-3-j** Implement `LockMode.Hard` (skip Step 5).
 + [ ] **3-3-k** Implement `LockMode.Soft` (Step 5 runs but output is frozen).
-+ [ ] **3-3-l** Verify all Engine tests Green (40+).
-+ [ ] **3-3-m** Verify CommitmentTests, LockTests, ForceResetTests Green.
++ [ ] **`3-3-l`** Check all Engine tests Green (40+).
++ [ ] **3-3-m** Check CommitmentTests, LockTests, ForceResetTests Green.
 
 #### 5.6.2 Hot Path Implementation Rules
 
-These are non-negotiable:
+These are fixed rules:
 
 ```csharp
 // ✅ this is in the hot path (Live)
@@ -690,11 +690,11 @@ foreach (var action in _actions) {
 + [ ] All 5 Live() steps implemented.
 + [ ] `Affect` updates Needs and respects `force_reset`.
 + [ ] `Lock` and `Unlock` work for both `Hard` and `Soft` modes.
-+ [ ] `is_locked` auto-clears after `duration` elapses.
++ [ ] `is_locked` auto-clears when the time of `duration` is over.
 + [ ] `OnDestroy` correctly calls `Unlock` (per §24.6.2).
 + [ ] All 40+ Engine tests Green.
-+ [ ] Maslow simulation table from spec §9.3.5 reproduces exact numbers.
-+ [ ] Behavior trace mode logs every step output cleanly.
++ [ ] Maslow simulation table from spec §9.3.5 comes out with the exact same numbers.
++ [ ] Behavior trace mode logs every step output in a clear way.
 
 ### 5.7 Task 3-4 — `ScenarioRunner` Core
 
@@ -708,7 +708,7 @@ foreach (var action in _actions) {
 + [ ] **3-4-d** Implement `TraceResult.ToCsv()`.
 + [ ] **3-4-e** Implement `TraceResult.ToJson()`.
 + [ ] **3-4-f** Implement `TraceFrame` data capture per step.
-+ [ ] **3-4-g** Verify ScenarioRunner-based tests run from EditMode tests.
++ [ ] **3-4-g** Check ScenarioRunner-based tests run from EditMode tests.
 
 #### 5.7.2 Sample Test Driven by ScenarioRunner
 
@@ -730,14 +730,14 @@ public void Goblin_StartsHungry_SwitchesToSearchFood_Within3Seconds() {
 #### 5.7.3 Task 3-4 Checklist
 
 + [ ] `ScenarioRunner` runs without Unity dependencies.
-+ [ ] CSV output is valid (round-trips through Excel).
-+ [ ] JSON output is valid (round-trips through `JsonConvert`).
++ [ ] CSV output is correct (round-trips through Excel).
++ [ ] JSON output is correct (round-trips through `JsonConvert`).
 + [ ] At least 5 ScenarioRunner-based tests Green.
-+ [ ] No Unity APIs (`UnityEngine.Time`, etc.) used.
++ [ ] No Unity APIs (`UnityEngine.Time` and others) used.
 
 ### 5.8 Task 3-5 — Micro-Benchmark and Zero-GC Proof
 
-**Goal**: Mathematically prove that `Live(delta_time)` allocates zero bytes after warm-up.
+**Goal**: With numbers, prove that `Live(delta_time)` takes no new memory after warm-up.
 
 #### 5.8.1 The Test
 
@@ -768,14 +768,14 @@ public void Engine_Live_HotPath_IsZeroAllocation_Over_100K_Calls() {
 + [ ] **3-5-a** Add `BenchmarkTests/EngineLiveAllocationTests.cs`.
 + [ ] **3-5-b** Add `BenchmarkTests/AffectAllocationTests.cs` (Affect should also be 0).
 + [ ] **3-5-c** Add `BenchmarkTests/LockAllocationTests.cs` (Lock state changes are once, not per frame).
-+ [ ] **3-5-d** Add `BenchmarkTests/ScenarioRunnerAllocationTests.cs` (Run-time allocations only at start).
-+ [ ] **3-5-e** Add per-call timing benchmark: `Live` < 10 microseconds for one Persona with 8 needs.
++ [ ] **3-5-d** Add `BenchmarkTests/ScenarioRunnerAllocationTests.cs` (new memory only at the start of a run).
++ [ ] **3-5-e** Add per-call timing benchmark: `Live` < 10 µs for one Persona with 8 needs.
 + [ ] **3-5-f** All benchmarks pass on Release build.
 
 #### 5.8.3 If a Benchmark Fails
 
-+ `Live` allocates → find the line. Common offenders: `foreach` on `Dictionary`, `string` formatting, LINQ, `new []`. Fix without changing tests.
-+ Allocation is unavoidable due to a third-party API → wrap in `[Conditional("ANIMO_TRACE")]` so production has zero. Tracing has cost — that is fine.
++ `Live` takes new memory → find the line. The common causes: `foreach` on `Dictionary`, the building of a `string`, LINQ, `new []`. Fix without changing tests.
++ An outside API takes new memory, and there is no way round it → put it under `[Conditional("ANIMO_TRACE")]`, so the released game has zero. A trace has a cost, and that is fine.
 
 #### 5.8.4 Task 3-5 Checklist
 
@@ -783,9 +783,9 @@ public void Engine_Live_HotPath_IsZeroAllocation_Over_100K_Calls() {
 + [ ] Zero-GC test for `Affect` Green.
 + [ ] Zero-GC test for `Lock` / `Unlock` Green.
 + [ ] Per-call `Live` time < 10 µs in Release mode.
-+ [ ] Benchmark results documented in `docs/benchmarks_v0.3.0.md`.
++ [ ] Benchmark results written down in `docs/benchmarks_v0.3.0.md`.
 
-### 5.9 Task 3-6 — Phase 3 Exit Gate
+### 5.9 Task 3-6 — Phase 3 End Gate
 
 #### 5.9.1 Phase 3 Final Checklist
 
@@ -793,12 +793,12 @@ public void Engine_Live_HotPath_IsZeroAllocation_Over_100K_Calls() {
 + [ ] Zero-GC benchmarks Green for `Live`, `Affect`, `Lock`.
 + [ ] `Live` per-call time < 10 µs.
 + [ ] `ScenarioRunner` runs the goblin example end-to-end.
-+ [ ] Spec §9.3.5 simulation table exactly reproduced (no floating-point drift > 1e-3).
++ [ ] Spec §9.3.5 simulation table comes out the same (no floating-point drift > 1e-3).
 + [ ] No `UnityEngine` reference in `Animo.Core`.
 + [ ] No `UnityEngine` reference in `Animo.Model`.
 + [ ] No `UnityEngine` reference in `Animo.Tools`.
 + [ ] CHANGELOG entry for v0.3.0 written.
-+ [ ] Git tag `v0.3.0` pushed.
++ [ ] The tag `v0.3.0` pushed.
 
 #### 5.9.2 Proof of Phase 3
 
@@ -819,22 +819,22 @@ All three must pass.
 
 ### 5.10 Phase 3 Risk Notes
 
-| Risk                                                              | Mitigation                                                                                                        |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Hidden allocation in `Mathf.Pow` or other Unity static            | Use `Math.Pow` from `System` in Core; only `Mathf` in Unity layer (Phase 4).                                      |
+| Risk | Mitigation |
+| --- | --- |
+| Hidden allocation in `Mathf.Pow` or other Unity static | Use `Math.Pow` from `System` in Core; only `Mathf` in Unity layer (Phase 4). |
 | `Dictionary<string, int>` lookup happens once per frame after all | Confirm with a stress test: `Live` should not call `_need_index[key]` at all. The cache is built at construction. |
-| Cycle detection has bugs that pass tests but fail in real graphs  | Add fuzz test: random graphs with N=10 nodes, 100 random edges. Must always agree with brute-force DFS.           |
-| Floating-point drift in Maslow table                              | Use `double` internally if precision is borderline. Convert to `float` only at API boundary.                      |
+| The look for a cycle has bugs that pass tests but fail on real data | Add a test with random input: N=10 nodes, 100 random edges. It must always agree with a simple DFS that tries every way. |
+| Floating-point drift in Maslow table | Use `double` inside, if `float` is almost not exact enough. Convert to `float` only at API boundary. |
 
 ---
 
-## 6. Phase 4 — Unity Integration and CLI (v0.4.0)
+## 6. Phase 4 — Joining to Unity, and the CLI (v0.4.0)
 
 ### Status: ✅ Complete (Phase 4 — Agent.cs, Store.cs, AnimoLog.cs, ScenarioRunner.cs, TraceResult.cs all found in the real code)
 
 ### 6.1 Goal
 
-Wrap the proven core into Unity components and a standalone CLI tool. The core does not change. **The Unity layer is a thin shell.**
+Wrap the proven core into Unity components and a separate CLI tool. The core does not change. **The Unity layer is a thin shell.**
 
 ### 6.2 Phase 4 Task Map
 
@@ -866,15 +866,15 @@ flowchart TB
 + [ ] **4-1-h** Public properties: `behavior`, `is_locked`, `locked_behavior`, `agent_id`.
 + [ ] **4-1-i** Public methods: `Lock(duration, mode)`, `Unlock()`.
 + [ ] **4-1-j** Custom Inspector for nice UI.
-+ [ ] **4-1-k** PlayMode test: agent in scene, ticks for N frames, behavior matches expectation.
++ [ ] **4-1-k** `PlayMode` test: agent in scene, ticks for N frames, behavior matches expectation.
 
 #### 6.3.2 Task 4-1 Checklist
 
 + [ ] `Agent` compiles in Unity 2022.3.
-+ [ ] Inspector shows JSON path field and Bus reference cleanly.
-+ [ ] `Awake` validation failure logs Error and disables the agent (does not crash).
++ [ ] Inspector shows JSON path field and Bus reference in a clear way.
++ [ ] `Awake` validation failure logs Error and turns the agent off (does not crash).
 + [ ] String cache built once at Awake; no per-frame allocation.
-+ [ ] At least 3 PlayMode tests Green.
++ [ ] At least 3 `PlayMode` tests Green.
 
 ### 6.4 Task 4-2 — `Animo.Store`
 
@@ -891,41 +891,41 @@ flowchart TB
 
 #### 6.4.2 Task 4-2 Checklist
 
-+ [ ] Store is a singleton, with proper Unity-side lifetime management.
-+ [ ] Register/Unregister works across scene loads (or is reset cleanly).
++ [ ] Store is a singleton, with proper Unity-side care of when it starts and ends.
++ [ ] Register/Unregister works across scene loads (or is reset in full).
 + [ ] Affect relay routes correctly.
 + [ ] Affect with unknown id logs Warning, does not throw.
 
 ### 6.5 Task 4-3 — `Animo.AnimoLog`
 
-**Goal**: Lightweight logger that integrates with Unity Console. Will eventually merge into `UtiloLog` (per spec §22.2).
+**Goal**: A small log tool that is joined to Unity Console. Will eventually merge into `UtiloLog` (per spec §22.2).
 
 #### 6.5.1 Sub-tasks
 
 + [ ] **4-3-a** Implement `AnimoLog.Write(message)`, `AnimoLog.Warning(message)`, `AnimoLog.Error(message)`.
-+ [ ] **4-3-b** Optional `[ANIMO_TRACE]` conditional compilation flag for verbose logs.
++ [ ] **4-3-b** A build flag, `[ANIMO_TRACE]`, for the long logs. It may be left off.
 + [ ] **4-3-c** Plug `Validator` warnings into `AnimoLog.Warning` automatically.
 
 #### 6.5.2 Task 4-3 Checklist
 
-+ [ ] Logs appear in Unity Console with `[Animo]` prefix.
-+ [ ] Trace logs are disabled by default in Release builds.
++ [ ] Logs appear in Unity Console with `[Animo]` in front.
++ [ ] Trace logs are off by default in Release builds.
 + [ ] Errors do not throw exceptions; they return.
 
 ### 6.6 Task 4-4 — `animo-runner` CLI
 
-**Goal**: Standalone .NET CLI that wraps `ScenarioRunner` for command-line use. Lets the LLM verify edits without opening Unity.
+**Goal**: Standalone .NET CLI that wraps `ScenarioRunner` for command-line use. Lets the LLM check edits without opening Unity.
 
 #### 6.6.1 Sub-tasks
 
 + [ ] **4-4-a** Create `animo-runner~/animo-runner.csproj` (.NET 8 console).
 + [ ] **4-4-b** Reference `Animo.Core` and `Animo.Model` (without Unity).
-+ [ ] **4-4-c** Argument parsing: `--persona`, `--duration`, `--delta_time`, `--output`, `--events`.
++ [ ] **4-4-c** Read the arguments: `--persona`, `--duration`, `--delta_time`, `--output`, `--events`.
 + [ ] **4-4-d** Load JSON, run `ScenarioRunner`, write CSV or JSON.
 + [ ] **4-4-e** Support `--format csv|json`.
 + [ ] **4-4-f** Support `--events events.json` (load timed events from file).
-+ [ ] **4-4-g** Add `--trace` flag for verbose per-frame logging.
-+ [ ] **4-4-h** Provide `dotnet tool install` packaging.
++ [ ] **4-4-g** Add `--trace` flag for a long log of each frame.
++ [ ] **4-4-h** Make a package for `dotnet tool install`.
 + [ ] **4-4-i** End-to-end test: shell out to CLI, parse output, assert.
 
 #### 6.6.2 Sample CLI Use
@@ -943,43 +943,43 @@ animo-runner \
 
 #### 6.6.3 Task 4-4 Checklist
 
-+ [ ] CLI runs on Windows, macOS, Linux.
-+ [ ] CSV output opens cleanly in Excel.
++ [ ] CLI runs on Windows, `macOS`, Linux.
++ [ ] CSV output opens in Excel without a fault.
 + [ ] JSON output round-trips through `JsonConvert`.
 + [ ] Help text covers all flags.
-+ [ ] Distributable as `dotnet tool` (global install) for LLM workflows.
++ [ ] Can be handed out as a `dotnet tool` (global install) for work with an LLM.
 
 ### 6.7 Task 4-5 — Behavior Trace Runtime Mode
 
-**Goal**: When enabled, `Engine` logs every step's internals. Off by default, zero cost when off.
+**Goal**: When it is on, `Engine` logs what goes on inside every step. Off by default, zero cost when off.
 
 #### 6.7.1 Sub-tasks
 
 + [ ] **4-5-a** Add `Engine.SetTraceMode(TraceMode mode)`.
 + [ ] **4-5-b** Implement `TraceMode.Off` (default), `TraceMode.Verbose`, `TraceMode.Compact`.
-+ [ ] **4-5-c** When Verbose, log effective_needs, action_scores, and selected behavior every frame.
++ [ ] **4-5-c** When `Verbose`, log effective_needs, action_scores, and the chosen behavior every frame.
 + [ ] **4-5-d** Wrap trace logging in `[Conditional("ANIMO_TRACE")]` for Release.
-+ [ ] **4-5-e** Unity Inspector: checkbox to enable/disable per Agent.
++ [ ] **4-5-e** Unity Inspector: checkbox to turn it on or off for each Agent.
 
 #### 6.7.2 Task 4-5 Checklist
 
-+ [ ] Trace logs are formatted clearly (one line per frame in Compact mode).
-+ [ ] Trace mode does **not** allocate on the hot path when Off.
++ [ ] Trace logs are easy to read (one line per frame in Compact mode).
++ [ ] Trace mode does **not** take new memory on the hot path when Off.
 + [ ] When On, allocation happens only at log call.
 
-### 6.8 Task 4-6 — Phase 4 Exit Gate
+### 6.8 Task 4-6 — Phase 4 End Gate
 
 #### 6.8.1 Phase 4 Final Checklist
 
 + [ ] `Animo.Agent` MonoBehaviour works in Unity 2022.3.
 + [ ] `Animo.Store` singleton routes Affect correctly across scenes.
 + [ ] `AnimoLog` integrates with Unity Console.
-+ [ ] `animo-runner` CLI runs from terminal on three platforms.
++ [ ] `animo-runner` CLI runs from the command line on three platforms.
 + [ ] Behavior Trace mode works in both Inspector and CLI.
-+ [ ] At least 10 PlayMode tests Green for the Unity layer.
-+ [ ] Demo scene with one goblin walks → searches food → flees on damage.
++ [ ] At least 10 `PlayMode` tests Green for the Unity layer.
++ [ ] Sample scene with one goblin walks → searches food → flees on damage.
 + [ ] CHANGELOG entry for v0.4.0 written.
-+ [ ] Git tag `v0.4.0` pushed.
++ [ ] The tag `v0.4.0` pushed.
 
 #### 6.8.2 Proof of Phase 4
 
@@ -999,16 +999,16 @@ unity-cli -batchmode -quit -projectPath . -executeMethod AnimoDemo.RunHeadless
 
 ### 6.9 Phase 4 Risk Notes
 
-| Risk                                                                              | Mitigation                                                                                                   |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Unity Inspector serialization fails for nested types                              | Use `[SerializeReference]` only where strictly needed. Prefer plain `[SerializeField]`.                      |
-| `animo-runner` CLI cannot reference Animo.Core because of Unity-specific API leak | Confirmed in Phase 3 exit (no UnityEngine in Core). If a leak appears, refactor before exiting Phase 4.      |
-| Singleton Store has lifecycle bugs across scene loads                             | Add lifecycle test: load Scene A → spawn agents → load Scene B → store should be cleared or behave per spec. |
-| Behavior Trace allocates when off                                                 | Verify with the same zero-GC test from Phase 3 but on the Unity layer.                                       |
+| Risk | Mitigation |
+| --- | --- |
+| Unity Inspector does not keep nested types | Use `[SerializeReference]` only where there is no other way. Prefer plain `[SerializeField]`. |
+| `animo-runner` CLI cannot reference Animo.Core because of Unity-specific API leak | Confirmed in Phase 3 end (no UnityEngine in Core). If a leak appears, put the code right before Phase 4 ends. |
+| Singleton Store has lifecycle bugs across scene loads | Add lifecycle test: load Scene A → spawn agents → load Scene B → store should be cleared or behave per spec. |
+| Behavior Trace takes new memory when off | Check with the same zero-GC test from Phase 3 but on the Unity layer. |
 
 ---
 
-## 7. Phase 5 — Scale and Stress Test (v0.5.0-beta)
+## 7. Phase 5 — The Test of Scale and Stress (v0.5.0, `beta`)
 
 ### Status: pending a real Unity run (this sandbox has no way to check FPS or a long soak test)
 
@@ -1018,11 +1018,11 @@ Prove that **Animo does not eat the frame budget** in real Unity. Specifically:
 
 + 100 agents at 60 fps stable in an empty scene.
 + 1-hour soak test with no memory leak.
-+ No GC spike beyond a tunable threshold.
++ No long GC stop over a limit that can be set.
 
 ### 7.2 Why Empty Scene First
 
-Phase 6 will run real demos with Germio and Briko. If frame drops appear there, we won't know if the cause is Animo or the integration. **Phase 5 isolates Animo's footprint first.**
+Phase 6 will run real samples with Germio and Briko. If frame drops appear there, we won't know if the cause is Animo or the way the parts are joined. **Phase 5 measures Animo by itself first.**
 
 ### 7.3 Phase 5 Task Map
 
@@ -1058,30 +1058,30 @@ Unity Scene: AnimoBenchmark100Agents.unity
 #### 7.4.2 Sub-tasks
 
 + [ ] **5-1-a** Create `AnimoBenchmarkController.cs` to spawn 100 agents.
-+ [ ] **5-1-b** Each agent runs the goblin Persona (varied agent_ids for uniqueness).
-+ [ ] **5-1-c** Run scene in Editor and standalone build; capture FPS log.
-+ [ ] **5-1-d** Run with Unity Profiler attached; capture CPU profile snapshot.
-+ [ ] **5-1-e** Verify: avg FPS ≥ 60, p99 FPS ≥ 50, no frame > 33ms over 60 seconds.
-+ [ ] **5-1-f** Verify Animo CPU time per frame: < 1ms total for 100 agents (rough target).
++ [ ] **5-1-b** Each agent runs the goblin Persona (each with its own `agent_id`).
++ [ ] **5-1-c** Run scene in Editor and built game; capture FPS log.
++ [ ] **5-1-d** Run with the Unity `Profiler` on; capture CPU profile snapshot.
++ [ ] **5-1-e** Check: average FPS ≥ 60, p99 FPS ≥ 50, no frame > 33ms over 60 seconds.
++ [ ] **5-1-f** Check Animo CPU time per frame: < 1ms total for 100 agents (rough target).
 + [ ] **5-1-g** Document benchmark numbers in `docs/benchmarks_v0.5.0.md`.
 
 #### 7.4.3 Pass Criteria
 
-| Metric               | Target   | Hard Limit |
-| -------------------- | -------- | ---------- |
-| Average FPS          | ≥ 60     | ≥ 55       |
-| p99 frame time       | ≤ 16.6ms | ≤ 33ms     |
-| Animo CPU per frame  | ≤ 0.5ms  | ≤ 2ms      |
-| GC spikes per minute | 0        | ≤ 2        |
+| Measure | Target | Hard Limit |
+| --- | --- | --- |
+| Average FPS | ≥ 60 | ≥ 55 |
+| p99 frame time | ≤ 16.6ms | ≤ 33ms |
+| Animo CPU per frame | ≤ 0.5ms | ≤ 2ms |
+| Long GC stops per minute | 0 | ≤ 2 |
 
 If hard limits are missed, go to Task 5-4.
 
 #### 7.4.4 Task 5-1 Checklist
 
-+ [ ] Benchmark scene exists and runs cleanly.
++ [ ] Benchmark scene exists and runs without a fault.
 + [ ] 100 agents tick at 60 fps stable.
 + [ ] FPS log saved as CSV in `docs/benchmarks_v0.5.0.md`.
-+ [ ] Profiler snapshot saved (`.data` file in repo or linked).
++ [ ] `Profiler` snapshot saved (`.data` file in repository or with a link to it).
 
 ### 7.5 Task 5-2 — 1-Hour Soak Test
 
@@ -1091,17 +1091,17 @@ If hard limits are missed, go to Task 5-4.
 
 + [ ] **5-2-a** Add `--duration 3600` mode to benchmark scene.
 + [ ] **5-2-b** Sample managed heap size every minute. Save to CSV.
-+ [ ] **5-2-c** After 1 hour, verify: heap size at minute 60 - heap size at minute 5 < 10MB.
++ [ ] **5-2-c** After 1 hour, check: heap size at minute 60 - heap size at minute 5 < 10MB.
 + [ ] **5-2-d** Plot heap-over-time graph; visual leak check.
-+ [ ] **5-2-e** Run on at least one platform: Windows or macOS standalone build.
++ [ ] **5-2-e** Run on at least one platform: Windows or `macOS` built game.
 
 #### 7.5.2 Pass Criteria
 
-| Metric                       | Target                |
-| ---------------------------- | --------------------- |
-| Heap delta (min 5 to min 60) | < 10 MB               |
-| Visible upward trend         | None                  |
-| FPS at minute 60             | within 5% of minute 1 |
+| Measure | Target |
+| --- | --- |
+| Heap delta (min 5 to min 60) | < 10 MB |
+| Memory that is seen to go up | None |
+| FPS at minute 60 | within 5% of minute 1 |
 
 #### 7.5.3 Task 5-2 Checklist
 
@@ -1116,60 +1116,60 @@ If hard limits are missed, go to Task 5-4.
 
 #### 7.6.1 Sub-tasks
 
-+ [ ] **5-3-a** Use Unity Profiler GC Alloc column during 60s test.
++ [ ] **5-3-a** Use the `GC Alloc` column of the Unity `Profiler` during 60s test.
 + [ ] **5-3-b** For 100 agents over 3600 frames: total Animo allocation < 1KB.
-+ [ ] **5-3-c** Identify any unexpected allocator. If found, fix.
-+ [ ] **5-3-d** Common culprits to check:
++ [ ] **5-3-c** Find anything else that takes new memory. If there is one, put it right.
++ [ ] **5-3-d** The common causes to look at:
   + Boxing of value types in Dictionary or List
-  + String interpolation in log paths (should be `[Conditional]`)
+  + A string built from parts, on the way to a log (should be `[Conditional]`)
   + LINQ in hot path (must not exist)
-  + Closure allocation in lambdas (must not exist)
+  + New memory for a `lambda` (must not exist)
 
 #### 7.6.2 Task 5-3 Checklist
 
-+ [ ] Profiler GC Alloc snapshot for 60s, 100 agents: total Animo allocation < 1KB.
++ [ ] `GC Alloc` in the `Profiler` for 60s, 100 agents: the total for Animo is < 1KB.
 + [ ] No frame shows GC.Collect spike caused by Animo.
-+ [ ] If allocation > 1KB, root cause documented and fixed.
++ [ ] If allocation > 1KB, root cause written down and fixed.
 
 ### 7.7 Task 5-4 — Performance Tuning Loop
 
-**Goal**: If any pass criterion is missed, fix and re-test. Iterative.
+**Goal**: If any pass limit is missed, fix and re-test. Do this again and again.
 
 #### 7.7.1 Tuning Tactics
 
-| Symptom                                       | Likely Cause                             | Fix                                                  |
-| --------------------------------------------- | ---------------------------------------- | ---------------------------------------------------- |
-| FPS drops with Profile spike on `Engine.Live` | a `Dictionary[string]` lookup remains    | replace with `int` index per Pre-cache Principle     |
-| GC every N frames                             | string allocation in trace logging       | wrap in `[Conditional("ANIMO_TRACE")]`               |
-| Slow `Composer.Compose` at scene load         | reflection-based deep copy               | hand-write deep copy method                          |
-| FPS slowly decreases over hour                | reference held by Store after Unregister | confirm Unregister clears the slot                   |
-| One agent slower than others                  | per-agent state leak                     | ensure `Composer` produced fully independent Persona |
+| Symptom | Likely Cause | Fix |
+| --- | --- | --- |
+| FPS drops with Profile spike on `Engine.Live` | a `Dictionary[string]` lookup remains | replace with `int` index per Pre-cache Principle |
+| GC every N frames | new strings in the trace log | wrap in `[Conditional("ANIMO_TRACE")]` |
+| Slow `Composer.Compose` at scene load | reflection-based deep copy | hand-write deep copy method |
+| FPS slowly decreases over hour | reference held by Store after Unregister | confirm Unregister clears the slot |
+| One agent slower than others | per-agent state leak | ensure `Composer` produced fully independent Persona |
 
 #### 7.7.2 Sub-tasks
 
-+ [ ] **5-4-a** For each missed criterion, file an internal issue with data.
++ [ ] **5-4-a** For each missed limit, file an internal issue with data.
 + [ ] **5-4-b** Apply fix. Document in `docs/perf_log.md`.
 + [ ] **5-4-c** Re-run Task 5-1, 5-2, 5-3.
 + [ ] **5-4-d** Repeat until all pass.
 
 #### 7.7.3 Task 5-4 Checklist
 
-+ [ ] Every fix has a perf log entry: symptom, cause, fix, before/after numbers.
-+ [ ] No criterion remains red.
-+ [ ] No fix introduces a regression in Phase 3 zero-GC tests.
++ [ ] Every fix has a line in the performance log: symptom, cause, fix, before/after numbers.
++ [ ] No limit remains red.
++ [ ] No fix breaks a zero-GC test of Phase 3.
 
-### 7.8 Task 5-5 — Phase 5 Exit Gate
+### 7.8 Task 5-5 — Phase 5 End Gate
 
 #### 7.8.1 Phase 5 Final Checklist
 
 + [ ] 100 agents at 60 fps stable, p99 ≤ 16.6ms.
 + [ ] Animo CPU per frame ≤ 0.5ms.
 + [ ] 1-hour soak: heap delta < 10 MB.
-+ [ ] Profiler shows zero unexpected Animo allocations.
-+ [ ] All Phase 3 zero-GC tests still Green (no regression).
++ [ ] The `Profiler` shows that Animo takes no new memory it should not.
++ [ ] All Phase 3 zero-GC tests still Green (nothing broke again).
 + [ ] `docs/benchmarks_v0.5.0.md` published with charts.
-+ [ ] CHANGELOG entry for v0.5.0-beta written.
-+ [ ] Git tag `v0.5.0-beta` pushed.
++ [ ] CHANGELOG entry for `v0.5.0-beta` written.
++ [ ] The tag `v0.5.0-beta` pushed.
 
 #### 7.8.2 Proof of Phase 5
 
@@ -1191,22 +1191,22 @@ These (or better) numbers must appear in `docs/benchmarks_v0.5.0.md`.
 
 ### 7.9 Phase 5 Risk Notes
 
-| Risk                                                       | Mitigation                                                                |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------- |
-| FPS holds at 60 in editor but drops in standalone build    | Always run final benchmark in Release standalone build.                   |
-| Phase 3 zero-GC promise breaks under Unity's main thread   | If happens, Phase 3 must be revisited. This is why Phase 5 is gate-style. |
-| 1-hour test reveals slow leak (1KB/min)                    | Even slow leaks are blockers. They fail in 24-hour gameplay.              |
-| Profiler shows allocation that does not reproduce in NUnit | Likely Unity-side wrapper. Add specific Unity-layer GC test in Task 5-3.  |
+| Risk | Mitigation |
+| --- | --- |
+| FPS holds at 60 in editor but drops in built game | Always run final benchmark in Release built game. |
+| Phase 3 zero-GC promise breaks under Unity's main thread | If happens, Phase 3 must be done again. This is why Phase 5 is gate-style. |
+| 1-hour test reveals slow leak (1KB/min) | A slow leak stops the release too. It fails when the game is played for 24 hours. |
+| The `Profiler` shows new memory that NUnit does not | The cause is probably in the Unity layer. Add a GC test for that layer in Task 5-3. |
 
 ---
 
-## 8. Phase 6 — G+B+A Integration (v0.6.0-beta)
+## 8. Phase 6 — G+B+A Joined (v0.6.0, `beta`)
 
 ### Status: pending Phase 5
 
 ### 8.1 Goal
 
-Prove Animo works **as part of the G+B+A stack**, not just standalone. Build three genre demos to verify:
+Prove Animo works **as part of the G+B+A stack**, and not only by itself. Build three genre samples to check:
 
 1. Action sync via `Lock` (Zelda-style attack motion).
 2. Feedback loop via `frustration` (Animal Crossing-style social NPC).
@@ -1214,7 +1214,7 @@ Prove Animo works **as part of the G+B+A stack**, not just standalone. Build thr
 
 ### 8.2 Why Three Genres
 
-The spec (§20) shows three application examples. **If all three demos work, Animo's flexibility claim is real, not theoretical.**
+The spec (§20) shows three application examples. **If all three samples work, then it is true that Animo can be used in many ways.**
 
 ### 8.3 Phase 6 Task Map
 
@@ -1233,187 +1233,187 @@ flowchart TB
   style T67 fill:#d1fae5,stroke:#059669
 ```
 
-### 8.4 Task 6-1 — Germio Bus Integration Test
+### 8.4 Task 6-1 — The Test of Germio and the Bus
 
-**Goal**: Verify the round-trip: Animo → Bus.Publish → Germio rule fires → Germio.Executor → Store.Affect → Animo.
+**Goal**: Check the round-trip: Animo → `Bus.Publish` → Germio rule fires → `Germio.Executor` → `Store.Affect` → Animo.
 
 #### 8.4.1 Sub-tasks
 
 + [ ] **6-1-a** Create test scene with 1 Germio rule and 1 Animo agent.
-+ [ ] **6-1-b** Animo agent's Threshold fires when fear ≥ 80, publishes `animo_goblin_01_fear_critical`.
++ [ ] **6-1-b** Animo agent's Threshold fires when fear ≥ 80, and sends out `animo_goblin_01_fear_critical`.
 + [ ] **6-1-c** Germio rule listens and triggers a Game action that calls back `Store.Affect("fear", -30)`.
-+ [ ] **6-1-d** Verify: round-trip happens within 1 frame (delayed-by-design is OK).
-+ [ ] **6-1-e** Test the inverse: Germio sets `Affect("fear", +50)`, Animo switches to Flee.
++ [ ] **6-1-d** Check: round-trip happens within 1 frame (delayed-by-design is OK).
++ [ ] **6-1-e** Test the other way: Germio sets `Affect("fear", +50)`, Animo switches to Flee.
 
 #### 8.4.2 Task 6-1 Checklist
 
-+ [ ] Round-trip integration test Green.
++ [ ] The round-trip test is Green.
 + [ ] Both directions work (Animo → Germio → Animo, Germio → Animo).
 + [ ] No exceptions on first run.
 + [ ] No memory leak after 1000 round-trips.
 
-### 8.5 Task 6-2 — Briko Level Integration
+### 8.5 Task 6-2 — Animo in a Briko Level
 
-**Goal**: Place Animo agents on a Briko-built level. Verify pathfinding hooks (Animo says "search food", game uses Briko terrain to find it).
+**Goal**: Place Animo agents on a Briko-built level. Check the hooks for finding a way (Animo says "search food", game uses the Briko level to find it).
 
 #### 8.5.1 Sub-tasks
 
 + [ ] **6-2-a** Build a small Briko level (3x3 rooms with food in one room).
-+ [ ] **6-2-b** Spawn one goblin agent. When `behavior == "SearchFood"`, game-side controller queries Briko for food location and moves agent.
++ [ ] **6-2-b** Spawn one goblin agent. When `behavior == "SearchFood"`, the game asks Briko where the food is and moves the agent.
 + [ ] **6-2-c** When food is found, `Affect("hunger", -50)`.
 + [ ] **6-2-d** When food is NOT found, `Affect("frustration", +15)`.
-+ [ ] **6-2-e** Verify: in 60 seconds, agent finds food, eats, frustration stays low.
-+ [ ] **6-2-f** Verify: if no food in level, agent's frustration rises and behavior switches.
++ [ ] **6-2-e** Check: in 60 seconds, agent finds food, eats, frustration stays low.
++ [ ] **6-2-f** Check: if no food in level, agent's frustration rises and behavior switches.
 
 #### 8.5.2 Task 6-2 Checklist
 
-+ [ ] Briko + Animo coexist in one scene.
++ [ ] Briko + Animo work together in one scene.
 + [ ] Path finding works (Briko provides positions, game moves agent).
 + [ ] Feedback loop closes (no food → frustration → switch behavior).
 
-### 8.6 Task 6-3 — Demo 1: Zelda-Style (Lock + Combat)
+### 8.6 Task 6-3 — Sample 1: Zelda-Style (Lock + Combat)
 
-**Goal**: Show that `Lock` makes attack motions cancellable-safe.
+**Goal**: Show that `Lock` keeps an attack motion from being stopped in the middle.
 
-#### 8.6.1 Demo Spec
+#### 8.6.1 Sample Spec
 
-+ One ganon-class Persona (per spec §20.1).
-+ Player can attack ganon. Damage causes `Affect("fear", +30)`.
-+ Ganon's attack motion is a 2-second `Lock(2.0, Hard)`.
++ One `ganon`-class Persona (per spec §20.1).
++ Player can attack `ganon`. Damage causes `Affect("fear", +30)`.
++ The attack motion of `ganon` is a 2-second `Lock(2.0, Hard)`.
 + During Lock, even if `fear > 80`, behavior stays as `"Attack"`. After Lock, switches to `"Flee"`.
 + Without Lock, behavior switches mid-animation and looks broken.
 
 #### 8.6.2 Sub-tasks
 
-+ [ ] **6-3-a** Build the scene with one ganon and a player avatar.
-+ [ ] **6-3-b** Implement controller that calls `Lock(2.0, Hard)` on attack start.
-+ [ ] **6-3-c** Implement health and damage so player can attack ganon.
++ [ ] **6-3-a** Build the scene with one `ganon` and a player character.
++ [ ] **6-3-b** Write the code that calls `Lock(2.0, Hard)` on attack start.
++ [ ] **6-3-c** Implement health and damage so player can attack `ganon`.
 + [ ] **6-3-d** Record before/after video: with Lock vs without Lock.
-+ [ ] **6-3-e** Verify: with Lock, attack animation always completes; with Lock disabled, it interrupts.
++ [ ] **6-3-e** Check: with Lock, attack animation always completes; with Lock off, it is stopped in the middle.
 
 #### 8.6.3 Task 6-3 Checklist
 
-+ [ ] Demo runs in Unity Editor and standalone build.
++ [ ] Sample runs in Unity Editor and built game.
 + [ ] Lock prevents motion-mid-switch.
-+ [ ] Demo video saved in `docs/demos/zelda/`.
++ [ ] Sample video saved in `docs/demos/zelda/`.
 
-### 8.7 Task 6-4 — Demo 2: Animal Crossing-Style (Frustration Feedback)
+### 8.7 Task 6-4 — Sample 2: Animal Crossing-Style (Frustration Feedback)
 
-**Goal**: Show that `frustration` produces emergent give-up behavior.
+**Goal**: Show that `frustration` makes an agent give up, with no rule that says so.
 
-#### 8.7.1 Demo Spec
+#### 8.7.1 Sample Spec
 
 + One tanukichi villager (per spec §20.2).
 + Tanukichi tries to socialize with the player.
 + If player ignores tanukichi, `Affect("frustration", +10)` per attempt.
 + frustration spreads via influence to fear and confidence.
 + After 3-4 ignored attempts, tanukichi switches to `Stroll` or `Rest`.
-+ Player interaction reduces frustration; tanukichi cheers up.
++ Player action makes less frustration; tanukichi is happy again.
 
 #### 8.7.2 Sub-tasks
 
-+ [ ] **6-4-a** Build the scene with one tanukichi and a player avatar.
++ [ ] **6-4-a** Build the scene with one tanukichi and a player character.
 + [ ] **6-4-b** Implement player input: hit space to "respond" or ignore.
-+ [ ] **6-4-c** Visualize frustration on screen (HUD overlay).
++ [ ] **6-4-c** Visualize frustration on screen (on the HUD).
 + [ ] **6-4-d** Record before/after video: respond vs ignore.
-+ [ ] **6-4-e** Verify: ignore loop converges to "give up" behavior.
++ [ ] **6-4-e** Check: when the player goes on ignoring, the behavior becomes "give up".
 
 #### 8.7.3 Task 6-4 Checklist
 
-+ [ ] Demo runs cleanly.
++ [ ] Sample runs without a fault.
 + [ ] Frustration HUD updates in real time.
 + [ ] Behavior changes match spec §20.2 expectations.
 
-### 8.8 Task 6-5 — Demo 3: Tokimeki-Style (Heroine Mind)
+### 8.8 Task 6-5 — Sample 3: Tokimeki-Style (Heroine Mind)
 
-**Goal**: Show cascading kinds + frustration + Lock combine for a credible "personality".
+**Goal**: Show cascading kinds + frustration + Lock together give a true-looking "personality".
 
-#### 8.8.1 Demo Spec
+#### 8.8.1 Sample Spec
 
 + One shiori heroine (per spec §20.3) — kind_ids: `["heroine", "anxious", "a_type"]`.
-+ Player can pick from 3 dialogue options: gift, ignore, talk to other heroine.
++ Player can pick from 3 talk options: gift, ignore, talk to other heroine.
 + Each option triggers a different `Affect`.
-+ "Sulk" action wraps in `Lock(2.0)` so the animation does not cancel.
++ The `Sulk` action is put in `Lock(2.0)` so the animation does not cancel.
 + Player observes shiori's behavior shift across a 2-minute session.
 
 #### 8.8.2 Sub-tasks
 
-+ [ ] **6-5-a** Build the scene with one shiori and a player avatar.
-+ [ ] **6-5-b** Implement 3-option dialogue UI.
++ [ ] **6-5-a** Build the scene with one shiori and a player character.
++ [ ] **6-5-b** Implement 3-option talk UI.
 + [ ] **6-5-c** Wire each option to its Affect set per spec §25.5.3.
-+ [ ] **6-5-d** Lock the Sulk action so it plays out fully.
-+ [ ] **6-5-e** Record video showing distinct emotional arcs based on player choice.
++ [ ] **6-5-d** Lock the `Sulk` action so it plays out fully.
++ [ ] **6-5-e** Record video showing distinct changes of feeling based on player choice.
 
 #### 8.8.3 Task 6-5 Checklist
 
-+ [ ] Demo runs cleanly.
-+ [ ] Three dialogue options produce distinct emotional arcs.
-+ [ ] Sulk animation plays through without canceling.
++ [ ] Sample runs without a fault.
++ [ ] Three talk options produce distinct changes of feeling.
++ [ ] The `Sulk` animation plays to its end.
 
-### 8.9 Task 6-6 — LLM Workflow Demo
+### 8.9 Task 6-6 — A Sample of Work with an LLM
 
-**Goal**: Show the **full developer story**: natural language → LLM edits JSON → ScenarioRunner verifies → Unity reflects.
+**Goal**: Show the **full story of the maker**: natural language → LLM edits JSON → ScenarioRunner checks → Unity reflects.
 
-#### 8.9.1 Demo Spec
+#### 8.9.1 Sample Spec
 
-+ Developer types: "Make the goblin more timid."
++ The maker says: "Make the goblin run away earlier."
 + LLM edits `goblin_scout.json` (e.g. raise `rates.fear`, lower `rates.confidence`).
-+ LLM runs `animo-runner` from CLI to verify Flee firing rate increased.
-+ LLM presents diff and trace summary to developer.
-+ Developer accepts; Unity hot-reloads the JSON.
++ LLM runs `animo-runner` from CLI to check Flee firing rate increased.
++ The LLM gives the maker the diff and a short report of the trace.
++ The maker says yes. Unity reads the JSON again while it runs.
 
 #### 8.9.2 Sub-tasks
 
-+ [ ] **6-6-a** Write a workflow script (`docs/llm_workflow_demo.md`) with full transcript.
-+ [ ] **6-6-b** Record screencast of the workflow.
-+ [ ] **6-6-c** Identify and document any friction points.
++ [ ] **6-6-a** Write the steps (`docs/llm_workflow_demo.md`) with every word that was written.
++ [ ] **6-6-b** Make a screen video of the steps.
++ [ ] **6-6-c** Find the points that were slow or hard, and write them down.
 
 #### 8.9.3 Task 6-6 Checklist
 
-+ [ ] Workflow runs end-to-end without manual intervention beyond the prompt.
++ [ ] The steps run from start to end, and a person does nothing but write the prompt.
 + [ ] Trace summary clearly shows the change in behavior.
-+ [ ] Screencast saved in `docs/demos/llm_workflow/`.
++ [ ] Screen video saved in `docs/demos/llm_workflow/`.
 
-### 8.10 Task 6-7 — Phase 6 Exit Gate
+### 8.10 Task 6-7 — Phase 6 End Gate
 
 #### 8.10.1 Phase 6 Final Checklist
 
-+ [ ] Germio Bus integration test Green.
-+ [ ] Briko level integration test Green.
-+ [ ] Three demos (Zelda, Animal Crossing, Tokimeki) run cleanly.
-+ [ ] Demo videos saved in repo.
-+ [ ] LLM workflow demo recorded.
-+ [ ] Each demo includes a short README explaining what it shows.
-+ [ ] No exception thrown across demo sessions of 5+ minutes each.
-+ [ ] CHANGELOG entry for v0.6.0-beta written.
-+ [ ] Git tag `v0.6.0-beta` pushed.
++ [ ] The test of Germio and the Bus is Green.
++ [ ] The test in a Briko level is Green.
++ [ ] Three samples (Zelda, Animal Crossing, Tokimeki) run without a fault.
++ [ ] Sample videos saved in repository.
++ [ ] The sample of work with an LLM is recorded.
++ [ ] Each sample includes a short README explaining what it shows.
++ [ ] No exception thrown across sample sessions of 5+ minutes each.
++ [ ] CHANGELOG entry for `v0.6.0-beta` written.
++ [ ] The tag `v0.6.0-beta` pushed.
 
 #### 8.10.2 Proof of Phase 6
 
-The three demo videos can be linked from the README. Anyone can watch them and see Animo working in three different genres. **The "Animo is genre-agnostic" claim is no longer marketing — it is recorded.**
+The three sample videos can have a link on the first page. Anyone can watch them and see Animo working in three different genres. **That Animo works in any genre is then no longer just a claim: it is on video.**
 
 ### 8.11 Phase 6 Risk Notes
 
-| Risk                                            | Mitigation                                                                     |
-| ----------------------------------------------- | ------------------------------------------------------------------------------ |
-| Germio's API has changed since spec was written | Phase 6 may delay. Sync with Germio repo before starting.                      |
-| Briko has no public release yet                 | Stub Briko with a hand-written grid level if Briko v0.1.0 is not ready.        |
-| Demos look unconvincing without art             | OK to use primitive shapes. The point is behavior, not graphics.               |
-| LLM workflow has hallucination                  | Document exact prompts that work. Treat the prompt as part of the deliverable. |
+| Risk | Mitigation |
+| --- | --- |
+| Germio's API has changed since spec was written | Phase 6 may delay. Sync with Germio repository before starting. |
+| Briko has no public release yet | Stub Briko with a level written by hand if Briko v0.1.0 is not ready. |
+| Samples do not look good without art | OK to use simple shapes. The point is behavior, not the picture. |
+| The LLM says things that are not true | Document exact prompts that work. Treat the prompt as part of the result. |
 
 ---
 
-## 9. Phase 7 — Documentation and LLM Prompt Set (v0.9.0-rc)
+## 9. Phase 7 — Papers and LLM Prompt Set (v0.9.0, `rc`)
 
 ### Status: pending Phase 6
 
 ### 9.1 Goal
 
-Make Animo **trivially adoptable** by a third party — a human developer or an LLM — without consulting the author.
+Make Animo so easy to take up that **a person or an LLM can do it with no help from the author**.
 
-### 9.2 Why This Phase Is Not Optional
+### 9.2 Why This Phase Cannot Be Left Out
 
-Many OSS projects fail at adoption despite working code. Reason: poor docs. We treat docs as a deliverable on equal footing with code.
+Many OSS projects have code that works, and still no users. Reason: poor docs. Here the docs have the same weight as the code.
 
 ### 9.3 Phase 7 Task Map
 
@@ -1431,39 +1431,39 @@ flowchart TB
 
 ### 9.4 Task 7-1 — API Reference
 
-**Goal**: Auto-generated, browseable API docs.
+**Goal**: API docs that are made by a tool and can be read in a browser.
 
 #### 9.4.1 Sub-tasks
 
-+ [ ] **7-1-a** Choose tool: DocFX (mature, .NET native) is recommended.
-+ [ ] **7-1-b** Add `docfx.json` config.
-+ [ ] **7-1-c** Verify all `public` types and members have XML doc comments (per spec §15.2).
++ [ ] **7-1-a** Choose tool: `DocFX` (old and stable, made for .NET) is recommended.
++ [ ] **7-1-b** Add the file `docfx.json`.
++ [ ] **7-1-c** Check all `public` types and members have XML comments (per spec §15.2).
 + [ ] **7-1-d** Generate site to `docs/_site/`.
-+ [ ] **7-1-e** Add GitHub Pages workflow (`.github/workflows/docs.yml`) to publish on push.
-+ [ ] **7-1-f** Add navigation: API ref, spec EN, spec JP, tutorial, cheat sheet.
++ [ ] **7-1-e** Add a GitHub Pages job (`.github/workflows/docs.yml`) to publish on push.
++ [ ] **7-1-f** Add the menu: API pages, English spec, Japanese spec, first guide, cheat sheet.
 
 #### 9.4.2 Task 7-1 Checklist
 
-+ [ ] DocFX builds without warnings.
-+ [ ] Every `public` member has a doc comment.
-+ [ ] Generated site is browseable locally.
-+ [ ] GitHub Pages publish workflow is set up.
++ [ ] `DocFX` builds without warnings.
++ [ ] Every `public` member has a comment.
++ [ ] Generated site is readable in a browser on the same PC.
++ [ ] The GitHub Pages job is set up.
 + [ ] Search works on the published site.
 
 ### 9.5 Task 7-2 — LLM Cheat Sheet Polish
 
-**Goal**: `docs/llm_cheatsheet.md` is so clear that any modern LLM (Claude, GPT, Gemini) can produce a valid `animo.json` from it alone.
+**Goal**: `docs/llm_cheatsheet.md` is so clear that any modern LLM (Claude, GPT, Gemini) can produce a correct `animo.json` from it alone.
 
 #### 9.5.1 Sub-tasks
 
-+ [ ] **7-2-a** Take spec §19 and extract into a standalone `llm_cheatsheet.md`.
-+ [ ] **7-2-b** Add a "starter prompt" section: paste this into your LLM session.
++ [ ] **7-2-a** Take spec §19 and extract into a separate `llm_cheatsheet.md`.
++ [ ] **7-2-b** Add a "first prompt" section: paste this into your LLM session.
 + [ ] **7-2-c** Add 5 worked examples: prompt → animo.json → expected behavior.
 + [ ] **7-2-d** Add common mistakes and their fixes.
-+ [ ] **7-2-e** Test with three LLMs (Claude, GPT, Gemini): each must produce a valid JSON for the same prompt.
++ [ ] **7-2-e** Test with three models (Claude, GPT, Gemini): each must produce a correct JSON for the same prompt.
 + [ ] **7-2-f** Document any LLM-specific tricks (system prompts, few-shot examples).
 
-#### 9.5.2 Sample Starter Prompt
+#### 9.5.2 Sample First Prompt
 
 ```text
 You are editing animo.json for a Unity game NPC.
@@ -1478,14 +1478,14 @@ Report the trace summary back to the user.
 
 + [ ] Cheat sheet covers exponent, coefficient, rate, suppression, commitment, frustration, Lock.
 + [ ] 5 worked examples present.
-+ [ ] Tested with at least 2 LLMs; both produce valid JSON.
++ [ ] Tested with at least 2 models; both produce correct JSON.
 + [ ] Common mistakes section has at least 5 items.
 
-### 9.6 Task 7-3 — Tutorial: "From Zero to Animated NPC"
+### 9.6 Task 7-3 — First Guide: "From Zero to Animated NPC"
 
-**Goal**: A 5-minute tutorial that gets a user from `git clone` to a goblin running in their Unity scene.
+**Goal**: A 5-minute first guide that gets a user from `git clone` to a goblin running in their Unity scene.
 
-#### 9.6.1 Tutorial Outline
+#### 9.6.1 First Guide Outline
 
 ```text
 Step 1. Install (Unity 2022.3+, Newtonsoft via Package Manager)
@@ -1502,17 +1502,17 @@ Step 9. (Bonus) Use animo-runner to simulate offline
 #### 9.6.2 Sub-tasks
 
 + [ ] **7-3-a** Write `docs/tutorial_quickstart.md`.
-+ [ ] **7-3-b** Provide a tutorial Unity package (`AnimoTutorial.unitypackage`) with assets ready to drop.
-+ [ ] **7-3-c** Record screencast (optional but valuable).
-+ [ ] **7-3-d** Have one person who has never seen Animo follow the tutorial. Time it. Fix any rough spots.
++ [ ] **7-3-b** Provide a first guide Unity package (`AnimoTutorial.unitypackage`) with assets ready to drop.
++ [ ] **7-3-c** Record screen video (not needed, but of great help).
++ [ ] **7-3-d** Have one person who has never seen Animo follow the first guide. Time it. Fix any rough spots.
 
 #### 9.6.3 Task 7-3 Checklist
 
-+ [ ] Tutorial reaches "playing NPC" within 5 minutes from `git clone`.
-+ [ ] Tutorial assumes only Unity basics (no AI background).
++ [ ] The first guide gets to "playing NPC" within 5 minutes from `git clone`.
++ [ ] The first guide assumes only that the user knows a little Unity (no AI background).
 + [ ] At least one user-test pass done.
 
-### 9.7 Task 7-4 — Migration, FAQ, Troubleshooting
+### 9.7 Task 7-4 — Moving to a New Version, Questions List, Help with Problems
 
 **Goal**: Cover what the spec does not: real-world questions.
 
@@ -1522,26 +1522,26 @@ Step 9. (Bonus) Use animo-runner to simulate offline
   + "Why Maslow and not Big Five?"
   + "Can I use Animo without Germio?"
   + "How do I add a custom Need?"
-  + "What if my LLM produces invalid JSON?"
+  + "What if my LLM produces wrong JSON?"
   + 10+ questions total.
 + [ ] **7-4-b** Write `docs/troubleshooting.md`:
   + "FPS drops when adding agents" (check for non-cached strings)
   + "behavior never switches" (check commitment.bonus, force_reset)
-  + "Validator says A025 but I have no cycles" (look for transitive cycles)
-  + 10+ scenarios.
+  + "Validator says A025 but I have no cycles" (look for a cycle that goes through a third need)
+  + 10+ cases in all.
 + [ ] **7-4-c** Write `docs/migration_guide.md`:
   + From v0.1.3 to v0.1.4 (added `frustration`, `Lock`).
   + From v0.1.4 to v0.2.0+ when relevant.
 
 #### 9.7.2 Task 7-4 Checklist
 
-+ [ ] FAQ has 10+ items.
-+ [ ] Troubleshooting has 10+ items.
-+ [ ] Migration guide covers all schema_version transitions.
++ [ ] Questions List has 10+ items.
++ [ ] Help with Problems has 10+ items.
++ [ ] Moving to a New Version guide covers all schema_version transitions.
 
 ### 9.8 Task 7-5 — `CHANGELOG.md` Complete
 
-**Goal**: Every version has a clear entry. Semver from v1.0.0 onward.
+**Goal**: Every version has a clear entry. `Semantic Versioning` holds from v1.0.0 on.
 
 #### 9.8.1 Sub-tasks
 
@@ -1555,26 +1555,26 @@ Step 9. (Bonus) Use animo-runner to simulate offline
 + [ ] Spec changes are referenced (§ numbers).
 + [ ] Breaking changes flagged clearly.
 
-### 9.9 Task 7-6 — Phase 7 Exit Gate
+### 9.9 Task 7-6 — Phase 7 End Gate
 
 #### 9.9.1 Phase 7 Final Checklist
 
 + [ ] API reference site live on GitHub Pages.
-+ [ ] LLM cheat sheet validated against 2+ LLMs.
-+ [ ] Tutorial passes 5-minute test.
-+ [ ] FAQ has 10+ entries.
-+ [ ] Troubleshooting has 10+ entries.
-+ [ ] CHANGELOG.md complete and Keep-a-Changelog formatted.
-+ [ ] All TODOs in spec §22 either resolved, deferred to v1.1, or filed as GitHub issues.
-+ [ ] CHANGELOG entry for v0.9.0-rc written.
-+ [ ] Git tag `v0.9.0-rc` pushed.
++ [ ] LLM cheat sheet checked against 2 or more models.
++ [ ] The first guide passes the 5-minute test.
++ [ ] Questions List has 10+ entries.
++ [ ] Help with Problems has 10+ entries.
++ [ ] CHANGELOG.md complete, in the form of "Keep a Changelog".
++ [ ] All TODOs in spec §22 either resolved, put off to v1.1, or filed as GitHub issues.
++ [ ] CHANGELOG entry for `v0.9.0-rc` written.
++ [ ] The tag `v0.9.0-rc` pushed.
 
 #### 9.9.2 Proof of Phase 7
 
 A first-time user can:
 
 1. Land on README.md
-2. Click into the tutorial
+2. Click into the first guide
 3. Get a working NPC in Unity within 5 minutes
 4. Open the LLM cheat sheet
 5. Ask their LLM to "make the NPC angrier"
@@ -1584,12 +1584,12 @@ If this flow works without help, Phase 7 is done.
 
 ### 9.10 Phase 7 Risk Notes
 
-| Risk                                   | Mitigation                                                                 |
-| -------------------------------------- | -------------------------------------------------------------------------- |
-| DocFX build is fragile                 | Pin DocFX version. Test in CI from day one.                                |
-| Tutorial breaks across Unity versions  | Pick one LTS version (2022.3) and document min/max in README.              |
-| LLMs evolve, cheat sheet becomes stale | Add a "last verified with" stamp to each LLM section. Re-verify quarterly. |
-| FAQ never gets the right questions     | Open issues label `question` on GitHub. Migrate frequent ones into FAQ.    |
+| Risk | Mitigation |
+| --- | --- |
+| The `DocFX` build breaks easily | Fix the `DocFX` version. Test in CI from day one. |
+| The first guide breaks across Unity versions | Pick one LTS version (2022.3) and document min/max in README. |
+| The models change, and the cheat sheet gets old | Add a "last checked with" stamp to each LLM section. Check it again every three months. |
+| The Questions List never gets the right questions | Open issues label `question` on GitHub. Put the common ones in the Questions List. |
 
 ---
 
@@ -1599,16 +1599,16 @@ If this flow works without help, Phase 7 is done.
 
 ### 10.1 Goal
 
-Cut the **stable release**. From v1.0.0 onward, Semantic Versioning applies. Breaking changes only at major version bumps.
+Cut the **stable release**. From v1.0.0 on, `Semantic Versioning` holds. Breaking changes only when the first number of the version goes up.
 
 ### 10.2 What v1.0.0 Means
 
-+ The API is **stable**. Public types and methods will not change without a major bump.
-+ Schema 1.4 is **stable**. New schema versions are additive (1.5, 1.6) until 2.0.
-+ Validator rules A000–A032 are **stable**. New rules can be added; existing rule semantics will not flip.
-+ Behavior at boundaries (NaN, empty, duplicate) is **defined** (Phase 2 ambiguity resolution).
-+ Performance promises are **proven** (Phase 3, 5 evidence in repo).
-+ Three application examples **work** (Phase 6 demos in repo).
++ The API is **stable**. Public types and methods will not change unless the first number goes up.
++ Schema 1.4 is **stable**. New schema versions only add things (1.5, 1.6) until 2.0.
++ Validator rules A000–A032 are **stable**. New rules can be added; existing rule meaning will not flip.
++ Behavior at boundaries (NaN, empty, duplicate) is **defined** (settled in Phase 2).
++ Performance promises are **proven** (Phase 3, 5 evidence in repository).
++ Three application examples **work** (the samples of Phase 6 are in the repository).
 
 ### 10.3 Phase 8 Task Map
 
@@ -1623,27 +1623,27 @@ flowchart TB
   style T83 fill:#ffd5cc,stroke:#dc2626,stroke-width:3px
 ```
 
-### 10.4 Task 8-1 — Final Regression Run
+### 10.4 Task 8-1 — The Last Run of Every Test
 
-**Goal**: Re-run every test from every phase. Verify no regression.
+**Goal**: Re-run every test from every phase. Check that nothing broke again.
 
 #### 10.4.1 Sub-tasks
 
 + [ ] **8-1-a** Run all EditMode tests. Must be 100% Green.
-+ [ ] **8-1-b** Run all PlayMode tests. Must be 100% Green.
++ [ ] **8-1-b** Run all `PlayMode` tests. Must be 100% Green.
 + [ ] **8-1-c** Run all benchmarks. Must meet Phase 3 zero-GC and Phase 5 FPS criteria.
 + [ ] **8-1-d** Run 1-hour soak test once more. Must show no leak.
-+ [ ] **8-1-e** Run the three demos. Must complete without error.
-+ [ ] **8-1-f** Run LLM workflow demo. Must produce a valid edited JSON.
++ [ ] **8-1-e** Run the three samples. Must complete without error.
++ [ ] **8-1-f** Run the sample of work with an LLM. Must produce a correct JSON after the edit.
 
 #### 10.4.2 Task 8-1 Checklist
 
 + [ ] EditMode: 100% Green.
-+ [ ] PlayMode: 100% Green.
++ [ ] `PlayMode`: 100% Green.
 + [ ] Benchmarks: all pass.
 + [ ] Soak test: pass.
-+ [ ] Three demos: clean run.
-+ [ ] LLM workflow: clean run.
++ [ ] Three samples: clean run.
++ [ ] Work with an LLM: clean run.
 
 ### 10.5 Task 8-2 — GitHub Release Notes
 
@@ -1655,26 +1655,26 @@ flowchart TB
 + [ ] **8-2-b** Sections:
   + **What is Animo** (one paragraph)
   + **Highlights of v1.0.0** (key features)
-  + **Stability commitment** (semver from now on)
+  + **Stability commitment** (`Semantic Versioning` from now on)
   + **Performance numbers** (link to benchmarks)
-  + **Demos** (link to videos)
-  + **Migration from v0.9.x** (none; same schema 1.4)
+  + **Samples** (link to videos)
+  + **Moving on from v0.9.x** (none; same schema 1.4)
   + **Known limitations** (e.g. Store is a singleton; DI in v1.1)
   + **Credits** (Gemini Pro for four rounds of critique)
-+ [ ] **8-2-c** Add screenshots / GIFs from demos.
++ [ ] **8-2-c** Add pictures of the screen and GIFs from samples.
 
 #### 10.5.2 Task 8-2 Checklist
 
 + [ ] Release notes ready in `docs/release_notes_v1.0.0.md`.
-+ [ ] Cross-linked from README.md.
-+ [ ] Highlights match what the demos show.
++ [ ] `README.md` has a link to them.
++ [ ] Highlights match what the samples show.
 
 ### 10.6 Task 8-3 — Push v1.0.0 Tag
 
 #### 10.6.1 Sub-tasks
 
-+ [ ] **8-3-a** Bump `package.json` version to `1.0.0`.
-+ [ ] **8-3-b** Bump `Const.CURRENT_SCHEMA_VERSION` if needed (probably stays `"1.4"`).
++ [ ] **8-3-a** Raise the version of `package.json` to `1.0.0`.
++ [ ] **8-3-b** Raise `Const.CURRENT_SCHEMA_VERSION` if needed (probably stays `"1.4"`).
 + [ ] **8-3-c** Final commit message: `chore: release v1.0.0`.
 + [ ] **8-3-d** `git tag -a v1.0.0 -m "Animo v1.0.0 — stable release"`.
 + [ ] **8-3-e** `git push origin main --tags`.
@@ -1682,10 +1682,10 @@ flowchart TB
 
 #### 10.6.2 Task 8-3 Checklist
 
-+ [ ] Tag is annotated (signed if a key is set up).
++ [ ] The tag has a message in it (and is signed if a key is set up).
 + [ ] GitHub Release page is live.
 + [ ] `package.json` version matches the tag.
-+ [ ] Release page links to docs and demos.
++ [ ] Release page links to docs and samples.
 
 ### 10.7 Task 8-4 — Announcement
 
@@ -1693,20 +1693,20 @@ flowchart TB
 
 #### 10.7.1 Sub-tasks
 
-+ [ ] **8-4-a** Post on X (Twitter) with demo GIF.
-+ [ ] **8-4-b** Post on Reddit (r/Unity3D, r/gamedev).
-+ [ ] **8-4-c** Post on Unity Forum (Asset Store / scripting).
-+ [ ] **8-4-d** Mention in Hacker News if appropriate (it might land badly; choose wisely).
-+ [ ] **8-4-e** Notify any private dev community / Discord the author belongs to.
-+ [ ] **8-4-f** Add Animo to any "awesome-unity" or "awesome-game-ai" lists.
++ [ ] **8-4-a** Post on X (Twitter) with sample GIF.
++ [ ] **8-4-b** Post on Reddit (`r/Unity3D`, `r/gamedev`).
++ [ ] **8-4-c** Post on Unity Forum (Asset Store, or the part on code).
++ [ ] **8-4-d** Mention in Hacker News if it is right to do so (people there may not like it; take care).
++ [ ] **8-4-e** Notify any closed group of game makers / Discord the author belongs to.
++ [ ] **8-4-f** Add Animo to any `awesome-unity` or `awesome-game-ai` lists.
 
 #### 10.7.2 Task 8-4 Checklist
 
 + [ ] At least three public posts.
-+ [ ] Each post links to repo and demos.
-+ [ ] Engagement (replies, issues) tracked for 1 week.
++ [ ] Each post links to repository and samples.
++ [ ] Replies and issues are watched for 1 week.
 
-### 10.8 Task 8-5 — Post-Release Vigilance
+### 10.8 Task 8-5 — Post-Release Watch
 
 **Goal**: Catch any issue from real users in the first week. v1.0.0 stability is also a brand promise.
 
@@ -1714,24 +1714,24 @@ flowchart TB
 
 + [ ] **8-5-a** Watch GitHub issues every day for 1 week.
 + [ ] **8-5-b** Respond to issues within 24 hours.
-+ [ ] **8-5-c** Triage: bug fix → v1.0.1, feature ask → v1.1.0 backlog.
++ [ ] **8-5-c** Triage: bug fix → v1.0.1, feature ask → the list for v1.1.0.
 + [ ] **8-5-d** If a critical bug appears, ship v1.0.1 within 48 hours.
 
 #### 10.8.2 Task 8-5 Checklist
 
 + [ ] No open `bug` label issues older than 1 week.
 + [ ] No `regression` label issues open.
-+ [ ] Any v1.0.1 patch is tagged within 48h of bug confirmation.
++ [ ] A v1.0.1 fix has its tag not more than 48 hours after the bug is seen to be real.
 
 ### 10.9 Phase 8 Final (v1.0.0) Checklist
 
-+ [ ] All Phase 1–7 deliverables are in repo.
-+ [ ] Final regression run is clean.
++ [ ] All Phase 1–7 results are in the repository.
++ [ ] The last run of every test is clean.
 + [ ] Release notes published.
 + [ ] `v1.0.0` tag pushed to origin.
 + [ ] GitHub Release live.
 + [ ] Public announcement made.
-+ [ ] First-week vigilance plan in place.
++ [ ] First-week watch plan in place.
 + [ ] **GO! 🎉**
 
 ---
@@ -1742,28 +1742,28 @@ These rules apply across all phases.
 
 ### 11.1 Test Count Targets
 
-| Phase            | Cumulative test target                                        |
-| ---------------- | ------------------------------------------------------------- |
-| Phase 2 exit     | 180+ tests, all Red                                           |
-| Phase 3 exit     | 180+ tests, all Green; 4+ benchmarks Green                    |
-| Phase 4 exit     | 190+ tests (10+ PlayMode added), all Green                    |
-| Phase 5 exit     | 200+ tests (incl. 100-agent + 1-hour scenes); benchmarks pass |
-| Phase 6 exit     | 210+ tests (3 demo integration tests added)                   |
-| Phase 7 exit     | 215+ tests (tutorial walk-through is automated)               |
-| Phase 8 (v1.0.0) | 215+ tests, all Green for release                             |
+| Phase | Cumulative test target |
+| --- | --- |
+| Phase 2 end | 180+ tests, all Red |
+| Phase 3 end | 180+ tests, all Green; 4+ benchmarks Green |
+| Phase 4 end | 190+ tests (10+ `PlayMode` added), all Green |
+| Phase 5 end | 200+ tests (with the 100-agent + 1-hour scenes); benchmarks pass |
+| Phase 6 end | 210+ tests (3 tests for the samples added) |
+| Phase 7 end | 215+ tests (a test goes through the first guide by itself) |
+| Phase 8 (v1.0.0) | 215+ tests, all Green for release |
 
 ### 11.2 Performance Budget
 
-| Metric                   | Target           | Hard Limit     |
-| ------------------------ | ---------------- | -------------- |
-| `Engine.Live` per call   | ≤ 5 µs           | ≤ 10 µs        |
-| `Engine.Affect` per call | ≤ 1 µs           | ≤ 5 µs         |
-| `Engine.Lock` / `Unlock` | ≤ 1 µs           | ≤ 5 µs         |
-| GC alloc per `Live` call | 0 bytes          | 0 bytes        |
-| 100 agents on Unity      | ≤ 0.5 ms / frame | ≤ 2 ms / frame |
-| Memory per agent         | ≤ 5 KB           | ≤ 50 KB        |
+| Measure | Target | Hard Limit |
+| --- | --- | --- |
+| `Engine.Live` per call | ≤ 5 µs | ≤ 10 µs |
+| `Engine.Affect` per call | ≤ 1 µs | ≤ 5 µs |
+| `Engine.Lock` / `Unlock` | ≤ 1 µs | ≤ 5 µs |
+| GC alloc per `Live` call | 0 bytes | 0 bytes |
+| 100 agents on Unity | ≤ 0.5 ms / frame | ≤ 2 ms / frame |
+| Memory per agent | ≤ 5 KB | ≤ 50 KB |
 
-If a hard limit is missed, the phase does **not** exit.
+If a hard limit is missed, the phase does **not** end.
 
 ### 11.3 Code Quality Gates
 
@@ -1772,26 +1772,26 @@ Every PR must pass:
 + [ ] `dotnet format --verify-no-changes` (or equivalent for Unity)
 + [ ] All EditMode tests Green
 + [ ] No new `UnityEngine` reference in `Animo.Core` or `Animo.Model` or `Animo.Tools`
-+ [ ] No new public API without XML doc
++ [ ] No new public API without an XML comment
 + [ ] CHANGELOG entry if user-visible behavior changes
 
-### 11.4 Documentation Sync
+### 11.4 Papers Sync
 
 For every code change that affects user-visible behavior:
 
-+ [ ] Spec updated (EN as reference, JP as translation)
++ [ ] Spec updated (English is the reference; the Japanese one says the same)
 + [ ] Schema updated if shape changed
-+ [ ] Cheat sheet updated if a tunable parameter changed
++ [ ] Cheat sheet updated if a value the user sets changed
 + [ ] CHANGELOG entry written
 
 ### 11.5 Critique Loop Continues
 
-We adopt the four-round Gemini critique pattern as our **continuous review**: at each Phase exit, run a "Gemini-style" review:
+We adopt the four-round Gemini critique pattern as our **continuous review**: at the end of each Phase, run a "Gemini-style" review:
 
-+ Show the deliverable to a critic (Gemini, another LLM, or a peer).
++ Show the result to a critic (Gemini, another LLM, or a peer).
 + Ask: "What is wrong?"
-+ Honor every legitimate point.
-+ Reject style-only nitpicks.
++ Take in every point that is right.
++ Turn down small points that are only about style.
 
 **The goal is never to pass review on the first try.**
 
@@ -1799,28 +1799,28 @@ We adopt the four-round Gemini critique pattern as our **continuous review**: at
 
 ## 12. Risk Register
 
-A consolidated view of all risks across phases.
+All the risks in one place, across phases.
 
 ### 12.1 Top Risks
 
-| Risk                                              | Phase   | Severity | Mitigation                                                            |
-| ------------------------------------------------- | ------- | -------- | --------------------------------------------------------------------- |
-| Hidden GC alloc in `Live` discovered in Phase 5   | Phase 5 | High     | Phase 3 zero-GC tests; if it slips, Phase 3 must be revisited.        |
-| 1-hour soak reveals slow leak                     | Phase 5 | High     | Run soak test early in Phase 5, not at the end.                       |
-| Germio's API has changed                          | Phase 6 | Medium   | Sync with Germio repo before starting Phase 6. Pin a working version. |
-| Spec ambiguity resolution stalls                  | Phase 2 | Medium   | 24-hour rule: pick conservative default if no decision, document.     |
-| LLM produces invalid JSON despite schema          | Phase 7 | Medium   | Cheat sheet improvements + schema tightening. Track examples.         |
-| Documentation lags behind code                    | All     | Medium   | Cross-Phase Quality Gate 11.4 enforces sync.                          |
-| First-time user does not finish tutorial in 5 min | Phase 7 | Low      | User-test with one outsider.                                          |
-| Public release lands flat (no engagement)         | Phase 8 | Low      | Three platforms, demo GIFs, clear value prop.                         |
+| Risk | Phase | Severity | Mitigation |
+| --- | --- | --- | --- |
+| Hidden GC alloc in `Live` discovered in Phase 5 | Phase 5 | High | Phase 3 zero-GC tests; if it slips, Phase 3 must be done again. |
+| 1-hour soak reveals slow leak | Phase 5 | High | Run soak test early in Phase 5, not at the end. |
+| Germio's API has changed | Phase 6 | Medium | Sync with Germio repository before starting Phase 6. Pin a working version. |
+| The settling of open points stops | Phase 2 | Medium | 24-hour rule: if there is no decision, take the safe one and write it down. |
+| LLM produces wrong JSON despite schema | Phase 7 | Medium | Cheat sheet improvements + a more exact schema. Keep the examples. |
+| The papers are behind the code | All | Medium | Cross-Phase Quality Gate 11.4 keeps the two in step. |
+| First-time user does not finish first guide in 5 min | Phase 7 | Low | User-test with one person from outside. |
+| Public release gets no answer from people | Phase 8 | Low | Three platforms, sample GIFs, and a clear reason to use it. |
 
 ### 12.2 Risks We Accept
 
-| Risk                                               | Phase   | Why Accept                                          |
-| -------------------------------------------------- | ------- | --------------------------------------------------- |
-| Store is a singleton (DI later)                    | Phase 4 | Simpler for v1.0; spec §22.4 schedules DI for v1.1. |
-| Cyclic influences are Errors (no learning rate α)  | Phase 3 | Mathematically safer; spec §22.4 defers α.          |
-| Newtonsoft dependency rather than System.Text.Json | Phase 4 | Unity ecosystem standard; fewer surprises.          |
+| Risk | Phase | Why Accept |
+| --- | --- | --- |
+| Store is a singleton (DI later) | Phase 4 | Simpler for v1.0; spec §22.4 schedules DI for v1.1. |
+| Influences in a cycle are Errors (no learning rate α) | Phase 3 | It is the safer math; spec §22.4 puts α off. |
+| Newtonsoft dependency rather than System.Text.Json | Phase 4 | It is what most Unity projects use. |
 
 ---
 
@@ -1829,18 +1829,18 @@ A consolidated view of all risks across phases.
 **Animo Roadmap to v1.0.0**, complete.
 
 > "Phase 1 was design. Phase 2 is the foundation that makes the rest possible.
-> Phase 3 is the proof. Phase 5 is the stress test. Phase 6 is the integration story.
+> Phase 3 is the proof. Phase 5 is the stress test. Phase 6 is the story of the parts joined.
 > Phase 8 is the contract.
 >
-> Every phase must prove something. No phase exits on hope."
+> Every phase must prove something. No phase ends on hope."
 > — STUDIO MeowToon
 
 ---
 
 *Last updated: 2026-05-08 — STUDIO MeowToon — h.adachi*
-*Companion documents:*
+*Papers that go with this one:*
 
 + *[`animo_spec_v0.1.5_EN.md`](animo_spec_v0.1.5_EN.md) — full spec (English reference)*
 + *[`animo_spec_v0.1.5_JP.md`](animo_spec_v0.1.5_JP.md) — full spec (Japanese)*
-+ *[`README.md`](../README.md) — project overview*
++ *[`README.md`](../README.md) — the project in short*
 + *[`LICENSE`](../LICENSE) — MIT*

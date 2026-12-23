@@ -30,7 +30,7 @@ change in as a commit.
 + [ ] TASK-022 [PHASE-XX]: Put the second part of the old decisions paper into Basic English
 + [ ] TASK-023 [PHASE-XX]: Put the third part of the old decisions paper into Basic English
 + [ ] TASK-024 [PHASE-XX]: Put the last part of the old decisions paper into Basic English
-+ [ ] TASK-025 [PHASE-XX]: Put the long roadmap into Basic English
++ [x] TASK-025 [PHASE-XX]: Put the long roadmap into Basic English
 + [x] TASK-026 [PHASE-XX]: Put the papers on the state, the changes, the measures, and the monitor into Basic English
 
 ## Detail
@@ -355,7 +355,7 @@ Cut out of the old TASK-001 on 2026-11-14, so that each task is 8 hours or less.
 
 ### TASK-025
 
-Cut out of the old TASK-001 on 2026-11-14, so that each task is 8 hours or less. `docs/animo_roadmap.md` (237) do not pass the Basic English check (the number is of words not allowed, counted 2026-11-14). The rule of the master: a word that has a simple word to take its place is replaced; only a word that no simple word can take the place of goes into `draft_words.md`, and no hard word goes there. The word lists in the `vocabulary` folder are not changed by these tasks. **Done, once**: `tools/basic_english_cli.js` gives no error on each of these files, and the commit hook takes them.
+`docs/animo_roadmap.md` passes the Basic English check and the Markdown check. Done on 2026-12-23, with no new word in `draft_words.md`.
 
 ### TASK-026
 

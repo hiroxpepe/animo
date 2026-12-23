@@ -23,7 +23,7 @@ State on 2026-11-07, checked against the code.
 
 ## Next move
 
-There are 15 open tasks, all in `PHASE-XX` (see `TASKLIST.md`; it sets no order): the docs into Basic English (`TASK-001` and `TASK-022` to `TASK-025`, one part to a task), the personas (`TASK-002`, `019`,
+There are 14 open tasks, all in `PHASE-XX` (see `TASKLIST.md`; it sets no order): the docs into Basic English (`TASK-001` and `TASK-022` to `TASK-024`, one part to a task), the personas (`TASK-002`, `019`,
 `020`, `021`), the restore of an Engine from a Snapshot (`TASK-014` to `017`, one group; `TASK-014` and `TASK-015` wait for the word of the master, see the notes), and a MockBus and a long soak test (`TASK-003`, `012`).
 
 ## Giving a change to the master (the ask file)
