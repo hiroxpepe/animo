@@ -15,9 +15,8 @@ namespace Animo.Tools {
 
     /// <summary>
     /// Single simulation frame. Recorded once per Live(delta_time) call.
-    /// (Q-S132) Phase 3 lightweight snapshot: stores float[] values as
-    /// Dictionary for API clarity; Phase 4 optimization may switch to
-    /// shared key arrays + parallel float[] per Q-S132 contract.
+    /// (Q-S132) Holds each value in a Dictionary, by name, for a clear API. It is
+    /// not for the hot path.
     /// </summary>
     [Serializable]
     public sealed class TraceFrame {

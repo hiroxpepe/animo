@@ -13,7 +13,7 @@ namespace Animo.Core {
 
     /// <summary>
     /// (v0.1.5, Q-S115) Time abstraction for Engine.Live delta_time injection.
-    /// Phase 3: Agent.Update calls _engine.Live(delta_time: _time_provider.deltaTime).
+    /// Agent.Update calls _engine.Live(delta_time: _time_provider.deltaTime).
     /// MockTime implements this for deterministic headless tests.
     /// </summary>
     public interface ITimeProvider {
@@ -232,7 +232,7 @@ namespace Animo.Core {
                 if (_rates_flat[i] == 0f) continue;
                 // (Q-S48) Apply per-Need decay_multiplier from NeedMeta.
                 float effective_rate = _rates_flat[i] * _decay_rates[i];
-                _needs[i] = (float)System.Math.Clamp(_needs[i] + effective_rate * delta_time, 0f, 100f);
+                _needs[i] = (float)System.Math.Clamp(_needs[i] + effective_rate * delta_time, Const.MIN_NEED, Const.MAX_NEED);
             }
 
             // Step 2: EffectiveNeeds cascade
@@ -270,7 +270,7 @@ namespace Animo.Core {
             if (float.IsInfinity(delta)) {
                 new_value = delta > 0 ? 100f : 0f;
             } else {
-                new_value = (float)System.Math.Clamp(_needs[index] + delta, 0f, 100f);
+                new_value = (float)System.Math.Clamp(_needs[index] + delta, Const.MIN_NEED, Const.MAX_NEED);
             }
             _needs[index] = new_value;
             // Also update effective_needs immediately so GetNeed() reflects the change
@@ -404,9 +404,9 @@ namespace Animo.Core {
                     int source_index  = influence.source_index;
                     int target_index  = influence.target_index;
                     if (source_index < 0 || target_index < 0) continue;
-                    float intensity = _effective_needs[source_index] / 100f;
+                    float intensity = _effective_needs[source_index] / Const.MAX_NEED;
                     float delta     = influence.coefficient * intensity * _effective_needs[source_index];
-                    _effective_needs[target_index] = (float)System.Math.Clamp(_effective_needs[target_index] + delta, 0f, 100f);
+                    _effective_needs[target_index] = (float)System.Math.Clamp(_effective_needs[target_index] + delta, Const.MIN_NEED, Const.MAX_NEED);
                 }
             } else {
                 // Cold fallback: declaration order (direct Persona construction without Composer)
@@ -414,9 +414,9 @@ namespace Animo.Core {
                     var influence = edges[i];
                     if (!_need_index.TryGetValue(influence.source, out var source_index)) continue;
                     if (!_need_index.TryGetValue(influence.target, out var target_index)) continue;
-                    float intensity = _effective_needs[source_index] / 100f;
+                    float intensity = _effective_needs[source_index] / Const.MAX_NEED;
                     float delta     = influence.coefficient * intensity * _effective_needs[source_index];
-                    _effective_needs[target_index] = (float)System.Math.Clamp(_effective_needs[target_index] + delta, 0f, 100f);
+                    _effective_needs[target_index] = (float)System.Math.Clamp(_effective_needs[target_index] + delta, Const.MIN_NEED, Const.MAX_NEED);
                 }
             }
         }
@@ -448,7 +448,7 @@ namespace Animo.Core {
             for (int i = 0; i < _persona.actions.Count; i++) {
                 var act     = _persona.actions[i];
                 float effective   = _effective_needs[act.need_index];
-                float intensity = effective / 100f;
+                float intensity = effective / Const.MAX_NEED;
                 float score = (float)System.Math.Pow(intensity, act.exponent) * 100f;
 
                 // (Q-S13) While locked, the bonus-skip is suppressed.
@@ -458,7 +458,7 @@ namespace Animo.Core {
                 bool locked_act = (_locked_behavior_index >= 0 && _locked_behavior_index == i);
                 bool skip_bonus = _force_reset_pending && !IsLocked;
                 if ((is_current || locked_act) && !skip_bonus) {
-                    float bonus = _persona.commitment?.bonus ?? 0f;
+                    float bonus = _persona.commitment?.bonus ?? Const.DEFAULT_COMMITMENT_BONUS;
                     score += bonus;
                 }
 
@@ -468,17 +468,17 @@ namespace Animo.Core {
                 float applied_suppression = 0f;
                 if (_persona.suppression != null && act.tier > 1) {
                     // Determine the suppression coefficient for THIS action's tier.
-                    float suppression_factor = act.tier == 2 ? _persona.suppression.tier2 :
+                    float suppression_factor = (act.tier == 2 ? _persona.suppression.tier2 :
                                act.tier == 3 ? _persona.suppression.tier3 :
                                act.tier == 4 ? _persona.suppression.tier4 :
-                                               _persona.suppression.tier5;
+                                               _persona.suppression.tier5) ?? 0f;
                     if (suppression_factor > 0f) {
                         // Accumulate max need intensity from ALL lower tiers.
                         float max_lower = 0f;
                         for (int tier_index = 1; tier_index < act.tier; tier_index++) {
                             if (!_need_tier_indices.TryGetValue(tier_index, out var indices)) continue;
                             foreach (var need_index in indices) {
-                                float normalized = _effective_needs[need_index] / 100f;
+                                float normalized = _effective_needs[need_index] / Const.MAX_NEED;
                                 if (normalized > max_lower) max_lower = normalized;
                             }
                         }

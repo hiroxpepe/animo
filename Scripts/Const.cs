@@ -56,7 +56,7 @@ namespace Animo {
         // process — a process-global Maslow hierarchy collapse with no
         // compiler warning. `Array.AsReadOnly` returns a
         // `ReadOnlyCollection<string>` which implements `IReadOnlyList<string>`;
-        // the public surface has no index-setter. Phase 3 code that needs
+        // the public surface has no index-setter. Code that needs
         // the count uses `.Count` (same value as the pre-Q-S131 `.Length`).
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -112,11 +112,7 @@ namespace Animo {
         // each int[] with `Array.AsReadOnly` (returns
         // `ReadOnlyCollection<int>` which implements `IReadOnlyList<int>`)
         // and exposes the outer dictionary through `IReadOnlyDictionary`
-        // (no Add / index-setter on the public surface). Phase 3
-        // implementations should snapshot this into an int[][] keyed
-        // by tier index for zero-allocation lookup; the snapshot copy
-        // is the place where indexed-write access can happen safely
-        // (Engine-local mutable state, never the shared Const).
+        // (no Add / index-setter on the public surface).
         public static readonly System.Collections.Generic.IReadOnlyDictionary<int, System.Collections.Generic.IReadOnlyList<int>> NEED_INDICES_BY_TIER = new System.Collections.Generic.Dictionary<int, System.Collections.Generic.IReadOnlyList<int>> {
             { 1, System.Array.AsReadOnly(new[] { NEED_INDEX_HUNGER, NEED_INDEX_FATIGUE     }) },
             { 2, System.Array.AsReadOnly(new[] { NEED_INDEX_FEAR,   NEED_INDEX_FRUSTRATION }) },
@@ -129,7 +125,7 @@ namespace Animo {
         // public string[] constants — same mutable-element risk as
         // STANDARD_NEEDS above.
         public static readonly System.Collections.Generic.IReadOnlyList<string> SUPPORTED_SCHEMA_VERSIONS =
-            System.Array.AsReadOnly(new[] { "1.3", "1.4", "1.5" });
+            System.Array.AsReadOnly(new[] { "1.3", "1.4", CURRENT_SCHEMA_VERSION });
         public static readonly System.Collections.Generic.IReadOnlyList<string> TEMPLATE_PLACEHOLDERS_ACTION =
             System.Array.AsReadOnly(new[] { "agent_id", "behavior" });
         public static readonly System.Collections.Generic.IReadOnlyList<string> TEMPLATE_PLACEHOLDERS_THRESHOLD =

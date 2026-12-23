@@ -93,13 +93,12 @@ namespace Animo.Model {
         /// override) would corrupt every sibling. DeepCopy is the
         /// per-Agent isolation barrier.
         ///
-        /// Phase 3 implements deep copy of all reference-type fields:
+        /// It copies every reference-type field:
         /// Needs.values, Rates.values, Suppression (already value-typed
         /// fields), each Influence in influences[], each Action in
         /// actions[] (including action-internal collections), Commitment,
         /// Binding (including binding.thresholds[] with their
         /// expanded_trigger strings), needs_meta dictionary entries.
-        /// Stub returns NotImplementedException; Red baseline test
         /// `PersonaDeepCopyIsolationTests` asserts isolation.
         /// </summary>
         public Persona DeepCopy() {
@@ -191,7 +190,7 @@ namespace Animo.Model {
         /// Values &lt; 1.0 slow decay; values &gt; 1.0 accelerate decay.
         /// Used to give different Needs different "drain speeds" without
         /// requiring explicit rates[] overrides in every Persona.
-        /// Phase 3 Engine.applyNonTierMetadata multiplies the base rates[]
+        /// Engine.applyNonTierMetadata multiplies the base rates[]
         /// value by this factor before storing it in a per-Need rate cache.
         /// </summary>
         public float decay_multiplier { get; set; } = 1.0f;
@@ -233,11 +232,11 @@ namespace Animo.Model {
         /// compiler: the implementer must add the new field to this method
         /// or the build fails. Pre-Q-S134 `Persona.DeepCopy()` would have
         /// silently omitted future NeedMeta fields — a copy-leakage bug
-        /// guaranteed on first NeedMeta extension. Phase 3 implements
-        /// `Persona.DeepCopy()` by calling `meta.DeepCopy()` per entry.
+        /// guaranteed on first NeedMeta extension. `Persona.DeepCopy()` calls
+        /// `meta.DeepCopy()` per entry.
         /// </summary>
         public NeedMeta DeepCopy() {
-            // v0.1.5: NeedMeta carries only `tier` (value type).
+            // NeedMeta carries only value types.
             // Add every new field introduced in future versions here.
             return new NeedMeta { tier = this.tier, decay_multiplier = this.decay_multiplier };
         }
@@ -245,7 +244,7 @@ namespace Animo.Model {
 
     /// <summary>Need value set [0, 100]. Float dictionary backed.</summary>
     ///
-    /// (v0.1.5, Q-S151) JSON deserialization contract for Phase 3:
+    /// (v0.1.5, Q-S151) JSON deserialization contract:
     /// The JSON shape for `needs` / `rates` is a FLAT object —
     /// <c>{"hunger": 40, "fatigue": 20}</c> — not a wrapper object
     /// <c>{"values": {"hunger": 40}}</c>. Newtonsoft.Json's default
@@ -256,23 +255,8 @@ namespace Animo.Model {
     /// verified: <c>JsonConvert.DeserializeObject&lt;Needs&gt;("{\"hunger\":40}").values.Count</c>
     /// returns 0 with the bare Dictionary-backed shape.
     ///
-    /// Phase 3 implementation pattern (one of):
-    ///   Option A (RECOMMENDED — minimal disruption, preserves `.values`
-    ///   convention used in Q-S65 §3.5.2 PHASE A and 8 existing tests):
-    ///     - Add private `Dictionary&lt;string, JToken&gt; _raw` annotated
-    ///       with <c>[JsonExtensionData]</c>; Newtonsoft routes all
-    ///       unmapped top-level properties into it.
-    ///     - `values` becomes a read-only projection: foreach entry in _raw,
-    ///       parse as float, populate Dictionary&lt;string, float&gt;.
-    ///     - Existing call sites (`_persona.needs?.values`) continue to work.
-    ///   Option B (deeper change — defer to v0.2 if Option A blocks):
-    ///     - Replace the `Needs` class with `Dictionary&lt;string, float&gt;?`
-    ///       directly on Persona/Kind. Requires updating Q-S65 spec
-    ///       pseudocode, §11.4.1 examples, and 8 test files.
-    ///
-    /// Q-S151 chooses Option A; the v0.1.5 stub keeps the simple
-    /// Dictionary-backed shape because Phase 3 wires up the converter.
-    /// The contract is documented here so Phase 3 cannot regress.
+    /// So `Animo.JSON` reads the flat object with a converter of its own
+    /// (`NeedsConverter`, `RatesConverter`), in place of [JsonExtensionData].
     [Serializable]
     public class Needs {
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -286,7 +270,7 @@ namespace Animo.Model {
         public float Get(string need) =>
             values.TryGetValue(need, out var v) ? v : 0f;
         public float Normalized(string need) =>
-            values.TryGetValue(need, out var v) ? v / 100f : 0f;
+            values.TryGetValue(need, out var v) ? v / Const.MAX_NEED : 0f;
         // (v0.1.5, Q-S63) `Clamp()` removed. Hot path uses flat float[]
         // and Mathf.Clamp directly per §16.2; the instance method was
         // dead code that would only have surfaced as a confusing
@@ -298,8 +282,7 @@ namespace Animo.Model {
     ///
     /// (v0.1.5, Q-S151) Same JSON-bridge contract as Needs above —
     /// JSON shape is FLAT <c>{"hunger": -0.5, "fatigue": -0.3}</c>,
-    /// not a wrapper. Phase 3 implements the same [JsonExtensionData]
-    /// projection pattern.
+    /// not a wrapper.
     [Serializable]
     public class Rates {
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -314,10 +297,11 @@ namespace Animo.Model {
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Properties [noun, adjective]
 
-        public float tier2 { get; set; } = 0f;
-        public float tier3 { get; set; } = 0f;
-        public float tier4 { get; set; } = 0f;
-        public float tier5 { get; set; } = 0f;
+        // Null where it is left out. 0 is a value given, and wins as any other does (§7.2).
+        public float? tier2 { get; set; }
+        public float? tier3 { get; set; }
+        public float? tier4 { get; set; }
+        public float? tier5 { get; set; }
     }
 
     /// <summary>Directed need-to-need effect. Coefficient in [-1, 1].</summary>
@@ -349,7 +333,7 @@ namespace Animo.Model {
         /// a field-by-field copy is currently equivalent to a deep copy.
         /// Declared explicitly so future field additions (e.g. a weight List)
         /// trigger a compiler error here if DeepCopy() is not extended.
-        /// Phase 3 implements Persona.DeepCopy() by calling DeepCopy() on each entry.
+        /// Persona.DeepCopy() calls DeepCopy() on each entry.
         /// </summary>
         public Influence DeepCopy() {
             return new Influence {
@@ -388,8 +372,8 @@ namespace Animo.Model {
         /// fields trigger compiler error at this site. v0.1.5 Action fields
         /// are value types + immutable strings. Commitment sub-object is
         /// value-type only; Persona.DeepCopy() reconstructs it via
-        /// Commitment.DeepCopy(). Phase 3 responsibility: include need_index
-        /// and any future cached state.
+        /// Commitment.DeepCopy(). need_index is not copied: the Engine works it
+        /// out again.
         /// </summary>
         public Action DeepCopy() {
             return new Action {
@@ -397,7 +381,7 @@ namespace Animo.Model {
                 need = this.need,
                 tier = this.tier,
                 exponent = this.exponent
-                // need_index: Phase 3 re-derives from Engine ctor — not copied.
+                // need_index: re-derived by the Engine ctor — not copied.
             };
         }
     }
@@ -408,7 +392,8 @@ namespace Animo.Model {
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Properties [noun, adjective]
 
-        public float bonus { get; set; } = 0f;
+        // Null where it is left out. 0 is a value given, and wins as any other does (§7.2).
+        public float? bonus { get; set; }
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // public Methods [verb]
@@ -490,8 +475,8 @@ namespace Animo.Model {
         /// by Engine/Composer for each Agent instance — they are NOT copied
         /// as they are instance-specific runtime cache. The public JSON-facing
         /// fields (need, trigger_threshold, reset_threshold, trigger) are copied.
-        /// Phase 3 Persona.DeepCopy() must call this and then let the Engine
-        /// ctor re-populate the internal fields per-instance.
+        /// Persona.DeepCopy() calls this, and the Engine ctor then
+        /// re-populates the internal fields per-instance.
         /// </summary>
         public Threshold DeepCopy() {
             return new Threshold {

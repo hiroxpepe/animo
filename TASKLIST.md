@@ -32,6 +32,7 @@ change in as a commit.
 + [x] TASK-028 [PHASE-XX]: Hold the code, the schema, and the spec to one another by tests
 + [x] TASK-029 [PHASE-XX]: Test each rule of the Validator in one table, both ways
 + [x] TASK-030 [PHASE-XX]: Bring each message and each finding to the console of Unity
++ [x] TASK-031 [PHASE-XX]: Finish each part of the code that was only words
 
 ## Detail
 
@@ -359,3 +360,11 @@ Done on 2026-12-23, tests first (6 of the new tests were Red before the change).
 **What is built:** `AnimoLog` writes to `Debug` in Unity, and to the error output outside it; `PersonaCache.TakeFindings` hands over each finding once; and `AnimoBootstrapper` and `Agent` write them down at the start.
 
 **How it is tested:** `Tests~/EditModeTests/Helpers/UnityBuild.cs` builds `Scripts/` with `UNITY_5_3_OR_NEWER` set, against small stand-ins for Unity and Germio, and runs the `Awake` of each. So the files for Unity alone are built by a test too. The true console of Unity is still to be looked at once, on the PC of the master.
+
+### TASK-031
+
+Done on 2026-12-23, tests first (12 of the new tests were Red before the change).
+
+**What was only words, or not true, and is put right:** a `bonus` or a `suppression` of `0` was read as a field left out, so a Persona could not write `0` over its Kind (both are now null where they are left out); the clean-up of `AnimoBootstrapper` had nothing in it (it now runs at the start of each Play, since the Editor is still in Play while it leaves Play); `package.json` did not name `com.unity.nuget.newtonsoft-json`; 16 fixed values of `Const` were read by nothing, while the same numbers stood in the code; and 33 lines of notes said a part was still to be built.
+
+**What holds it now:** `Tests~/EditModeTests/Convention/UnfinishedCodeTests.cs` finds an empty method, a fixed value nothing reads, a note of that kind, and a `package.json` that is not the one the spec shows. The two things for Unity (the clean-up, and the package) are still to be looked at once in the true Unity.

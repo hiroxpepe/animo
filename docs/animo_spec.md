@@ -304,10 +304,10 @@ classDiagram
     +float decay_multiplier
   }
   class Suppression {
-    +float tier2
-    +float tier3
-    +float tier4
-    +float tier5
+    +float? tier2
+    +float? tier3
+    +float? tier4
+    +float? tier5
   }
   class Influence {
     +string source
@@ -322,7 +322,7 @@ classDiagram
     ~int need_index
   }
   class Commitment {
-    +float bonus
+    +float? bonus
   }
   class Binding {
     +string on_action_change
@@ -541,6 +541,7 @@ flowchart TB
 | Array (`influences`)               | the Persona's own order is kept; the last one given wins (Q-S20) — see note below          | the last one given wins, on value; the Persona's own order comes first                                      |
 | Array (`thresholds`)               | matched by the pair `(need, trigger_threshold)`, with a small allowed gap — see note below | (Q-S14 + Q-S43 + Q-S47) more than one threshold, on the same Need, is now allowed                           |
 | Dictionary (`needs_meta`)          | the last one given wins, key by key (by the Need's own name)                               | (Q-S30) a Persona's own `needs_meta` writes over a Kind's own, key by key                                   |
+| `suppression`, `commitment`        | the last one given wins, field by field                                                    | `0` is a value given, and wins as any other does; only a field left out writes over nothing                 |
 | Number (`sense_of_direction`)      | the last one given wins (the kinds in order, then the Persona)                             | a value left out writes over nothing; where none gives it, 0.5 (§6.3)                                       |
 
 **On `actions` (v0.1.5, Q-S19):** start from `persona.actions[]`, in
@@ -1666,16 +1667,19 @@ it with the full list of calls, and `PersonaCache.Initialize` does not
 run. Should `_animo_json` not be set at all, `Awake` writes one
 `AnimoLog.Error`, and stops there, with no throw.
 
-**`OnDestroy`** (v0.1.5, Q-S58 + Q-S78 + Q-S118): clears BOTH
-`PersonaCache` AND `Store`, on a scene's own unload — but ONLY
-while the Editor sits, stopped, after a Play session (checked by
-`if (!Application.isEditor || Application.isPlaying) return;`).
+**The start of a Play** (Q-S58 + Q-S78 + Q-S118): `clearAtStartOfPlay`
+clears BOTH `PersonaCache` AND `Store`. Unity runs it once at the start
+of each Play, before any scene is read
+(`RuntimeInitializeLoadType.SubsystemRegistration`). There is no
+`OnDestroy`, so a change of scene clears nothing. The first plan was an
+`OnDestroy` that ran only where the Editor is stopped; but the Editor is
+still in Play while it leaves Play, so it would not have run at all.
 
 | Point | Why it matters |
 | --- | --- |
 | Q-S58 | Clearing only `PersonaCache`, and not `Store`, left `Store.Instance._agents` full of stale entries, under the Editor's own "Fast Play Mode" (which keeps static state, between runs) — corrupting how the Bus routes signals, on the run after. |
 | Q-S78 | `Store.ResetForTesting()` is a static method; calling it through an instance (`Store.Instance.ResetForTesting()`) would fail to build, under C#'s own rule (CS0176). The right form is `Animo.Store.ResetForTesting()`, by the type's own name. |
-| Q-S118 | With no guard, this clean-up ran on EVERY scene unload — even in a shipped game. An NPC held by `DontDestroyOnLoad` would live on, past the change, but its own entry in `Store` would be wiped — the NPC stays alive, but cut off, with no signal ever reaching it again. The guard limits the clean-up to the Editor, once stopped, after a Play session; a real game's own scene change is left untouched. |
+| Q-S118 | With no guard, this clean-up ran on EVERY scene unload — even in a shipped game. An NPC held by `DontDestroyOnLoad` would live on, past the change, but its own entry in `Store` would be wiped — the NPC stays alive, but cut off, with no signal ever reaching it again. The clean-up runs only at the start of a Play, so a scene change is left untouched. |
 
 For a test with no screen at all, or `ScenarioRunner`, the constructor `new ScenarioRunner(root)` calls `PersonaCache.Initialize` on its own, from within; a test never needs its own, separate bootstrapper.
 
@@ -1683,11 +1687,10 @@ For any host that does not run on Unity's own way of coming to life (a run on a 
 
 Should `PersonaCache.GetComposed` be called before `Initialize`, it throws `InvalidOperationException` — it fails, with a loud word, following the Master's own rule.
 
-**(v0.1.5, Q-S130) Keeping one EditMode test's own world apart from another's.** The Q-S118 guard, held only for the Editor (`if (!Application.isEditor || Application.isPlaying) return;`), keeps the clean-up held only to *the Editor, after it stops* — the right gate, to keep real, running games safe (an NPC held by DontDestroyOnLoad lives on, past a change of scene). But, the NUnit EditMode test runner reports `Application.isEditor == true && Application.isPlaying == false`, while a test's own method runs. So, should an EditMode test build an `AnimoBootstrapper`, and set off its own `OnDestroy` (say, through `Object.DestroyImmediate`), the clean-up WOULD run, and wipe out `Store.Instance._agents`, part way through a test — with a real risk that one test's own state, left behind, might ruin another's, should other test groups have put their own Agents into the same Store, and the tests happened to run in the wrong order. The true fix is **discipline, on the test's own side, not a gate on the Bootstrapper's own side**:
+**(v0.1.5, Q-S130) Keeping one EditMode test's own world apart from another's.** `Store` and `PersonaCache` are static, so what one test leaves behind goes into the next. The clean-up at the start of a Play does not run between two tests. So it is the work of each test:
 
 1. Any test group that touches `Store` MUST call `Animo.Store.ResetForTesting()`, in `[SetUp]` (or use a shared base class). This makes each test give the same result, every time, no matter what an earlier test left behind.
-2. A test group that checks `AnimoBootstrapper.OnDestroy` directly (say, `BootstrapperStoreCleanupTests`) MUST be kept apart: either run in its own assembly, or written down as one that expects an empty Store, and runs last, in the whole suite.
-3. The Bootstrapper's own, Editor-only gate is **needed for a real game to run right**; do not make it less strong, just to fit the order tests happen to run in. The two concerns can be kept apart, each on its own: the Bootstrapper guards a real game's own change of scene; a test guards its own group, through SetUp and TearDown.
+2. A test of the Unity side builds `Scripts/` into an assembly of its own (`Tests~/EditModeTests/Helpers/UnityBuild.cs`), so its static values are its own too.
 
 Before Q-S130, this discipline was never written down; it was only understood. Q-S130 puts it into the spec itself, so a future writer of tests need not find it again, the hard way, through tests that fail only sometimes, for no clear reason.
 
@@ -2680,21 +2683,25 @@ animo/
 ```json
 {
   "name": "com.meowtoon.animo",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "displayName": "Animo",
-  "description": "Maslow-driven Utility AI engine for game agents. JSON-defined personas, Kind cascading inheritance, dynamic suppression, and Germio Bus integration. Part of the G+B+A stack.",
+  "description": "Maslow-driven Utility AI engine for Unity (G+B+A stack: Germio + Briko + Animo).",
   "unity": "6000.0",
   "author": {
     "name": "STUDIO MeowToon",
-    "url": "https://github.com/hiroxpepe/animo"
+    "url": "https://github.com/hiroxpepe"
+  },
+  "dependencies": {
+    "com.meowtoon.germio": "0.1.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.1"
   },
   "keywords": [
-    "unity", "ai", "utility-ai", "maslow",
-    "llm", "germio", "agent", "npc"
-  ],
-  "dependencies": {
-    "com.unity.nuget.newtonsoft-json": "3.2.1"
-  }
+    "ai",
+    "utility-ai",
+    "maslow",
+    "npc",
+    "behavior"
+  ]
 }
 ```
 
@@ -2702,8 +2709,10 @@ animo/
 
 ```mermaid
 flowchart LR
-  Animo["com.meowtoon.animo<br/>v0.1.4"]
+  Animo["com.meowtoon.animo<br/>v0.1.5"]
+  Germio["com.meowtoon.germio<br/>0.1.0"]
   Newtonsoft["com.unity.nuget.newtonsoft-json<br/>3.2.1"]
+  Animo -->|"required"| Germio
   Animo -->|"required"| Newtonsoft
   style Animo fill:#ffd5cc,stroke:#dc2626
 ```

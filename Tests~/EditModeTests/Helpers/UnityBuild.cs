@@ -31,6 +31,11 @@ namespace Animo.Tests.EditMode.Helpers {
                 public class Animator : Object { public void Play(string stateName) { } }
                 public class SerializeField : System.Attribute { }
                 public class DefaultExecutionOrder : System.Attribute { public DefaultExecutionOrder(int order) { } }
+                public enum RuntimeInitializeLoadType { SubsystemRegistration, AfterSceneLoad }
+                public class RuntimeInitializeOnLoadMethodAttribute : System.Attribute {
+                    public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType loadType) { this.loadType = loadType; }
+                    public RuntimeInitializeLoadType loadType { get; }
+                }
                 public static class Application { public static bool isEditor = true; public static bool isPlaying = true; }
                 public static class Time { public static float deltaTime = 0.1f; }
                 public static class Debug {
@@ -75,6 +80,25 @@ namespace Animo.Tests.EditMode.Helpers {
                 throw thrown.InnerException!;
             }
             return component;
+        }
+
+        /// <summary>Runs what Unity runs at the start of a Play, before any scene is read.</summary>
+        public void StartOfPlay() {
+            const BindingFlags ANY = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            foreach (var method in _assembly.GetTypes().SelectMany(type => type.GetMethods(ANY)))
+                if (method.GetCustomAttributes().Any(mark => mark.GetType().Name == "RuntimeInitializeOnLoadMethodAttribute" &&
+                        mark.GetType().GetProperty("loadType")!.GetValue(mark)!.ToString() == "SubsystemRegistration"))
+                    method.Invoke(null, null);
+        }
+
+        /// <summary>Runs the OnDestroy of a component, where it has one.</summary>
+        public void Destroy(object component) =>
+            component.GetType().GetMethod("OnDestroy", BindingFlags.NonPublic | BindingFlags.Instance)?.Invoke(component, null);
+
+        public bool IsRegistered(string agent_id) {
+            var store = typeOf("Animo.Store");
+            object instance = store.GetProperty("Instance")!.GetValue(null)!;
+            return (bool) store.GetMethod("IsRegistered")!.Invoke(instance, new object[] { agent_id })!;
         }
 
         public object TextAsset(string text) => Activator.CreateInstance(typeOf("UnityEngine.TextAsset"), text)!;

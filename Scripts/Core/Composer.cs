@@ -152,10 +152,10 @@ namespace Animo.Core {
         static void mergeSuppression(Persona composed, Suppression source) {
             if (composed.suppression == null) composed.suppression = new Suppression();
             // §8.3 deep-merge per field (last-wins per field, not whole-object replace).
-            if (source.tier2 != 0f) composed.suppression.tier2 = source.tier2;
-            if (source.tier3 != 0f) composed.suppression.tier3 = source.tier3;
-            if (source.tier4 != 0f) composed.suppression.tier4 = source.tier4;
-            if (source.tier5 != 0f) composed.suppression.tier5 = source.tier5;
+            if (source.tier2 != null) composed.suppression.tier2 = source.tier2;
+            if (source.tier3 != null) composed.suppression.tier3 = source.tier3;
+            if (source.tier4 != null) composed.suppression.tier4 = source.tier4;
+            if (source.tier5 != null) composed.suppression.tier5 = source.tier5;
         }
 
         // Kind-cascade: simple last-wins by (source, target) key.
@@ -218,7 +218,7 @@ namespace Animo.Core {
         static void mergeCommitment(Persona composed, Commitment source) {
             if (composed.commitment == null) composed.commitment = new Commitment();
             // last-wins per field
-            if (source.bonus != 0f) composed.commitment.bonus = source.bonus;
+            if (source.bonus != null) composed.commitment.bonus = source.bonus;
         }
 
         static void mergeBinding(Persona composed, Binding source) {
@@ -299,7 +299,7 @@ namespace Animo.Core {
             if (composed.binding == null) return;
             foreach (var threshold in composed.binding.thresholds)
                 if (threshold.reset_threshold == null)
-                    threshold.reset_threshold = Math.Max(0f, threshold.trigger_threshold - 5f);
+                    threshold.reset_threshold = Math.Max(0f, threshold.trigger_threshold - Const.DEFAULT_RESET_OFFSET);
         }
 
         // (Q-S7) Fill 0.0f for every Need key referenced but not yet in needs.values.

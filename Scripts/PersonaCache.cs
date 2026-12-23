@@ -20,7 +20,7 @@ namespace Animo {
     /// collapses to 1×Validate + N×(Compose, N = unique templates) +
     /// M×DeepCopy for M Agent spawns.
     ///
-    /// Q-S38 fail-loud: stage-2 errors throw `InvalidOperationException`
+    /// Q-S38 fail-loud: stage-2 errors throw `PersonaTemplateRejectedException`
     /// instead of returning a broken Persona — `Agent.Awake` catches and
     /// disables the Agent without taking down the scene.
     ///
@@ -28,24 +28,15 @@ namespace Animo {
     /// no `Scripts/PersonaCache.cs` file existed in the repository —
     /// `Agent.Awake`'s `Animo.PersonaCache.GetComposed(...)` call would
     /// fail to compile because the type didn't exist. Q-S79 materializes
-    /// the file with method declarations matching §11.6.1; Phase 3
-    /// implements the bodies.
+    /// the file, matching §11.6.1.
     /// </summary>
     /// <author>h.adachi (STUDIO MeowToon)</author>
     public static class PersonaCache {
-        // (v0.1.5, Q-S79) Phase 3 implementation will read/write these
-        // fields in Initialize/GetComposed bodies; v0.1.5 stub doesn't
-        // yet, hence the CS0414 suppression. ClearForTesting (below)
-        // already writes them to null/clear so the suppression is
-        // narrow to the field declarations only.
-        #pragma warning disable CS0414
-
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // private static Fields
 
         static Root? _root;
         static ValidationResult? _validation;
-        #pragma warning restore CS0414
         static readonly Dictionary<string, Persona> CACHE = new();
         static List<Issue> _new_findings = new();
 

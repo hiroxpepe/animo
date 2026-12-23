@@ -63,7 +63,7 @@ namespace Animo.Core {
 
         public List<Issue> issues { get; set; } = new();
 
-        // (Q-S149) Safe bool defaults → Phase 3 O(1) reads.
+        // (Q-S149) Safe bool defaults, O(1) reads.
         public bool has_errors   => _errors.Count   > 0;
         public bool has_warnings => _warnings.Count > 0;
 
@@ -110,11 +110,6 @@ namespace Animo.Core {
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // Const [nouns]
 
-        const int MAX_ID_LEN = 128;
-
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-        // Const [nouns]
-
         internal const float SIBLING_THRESHOLD_EPSILON = 0.001f;
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -151,9 +146,9 @@ namespace Animo.Core {
                 if (string.IsNullOrEmpty(kind.kind_id)) {
                     emit(new Issue(rule_id: "A003", severity: Severity.Error, message: $"kinds[{kind_index}].kind_id is empty.", path: $"kinds[{kind_index}].kind_id"));
                 } else {
-                    if (kind.kind_id.Length > MAX_ID_LEN)
+                    if (kind.kind_id.Length > Const.MAX_ID_LENGTH)
                         emit(new Issue(rule_id: "A003", severity: Severity.Error,
-                            message: $"kinds[{kind_index}].kind_id exceeds {MAX_ID_LEN} chars (A018 merged into A003).", path: $"kinds[{kind_index}].kind_id"));
+                            message: $"kinds[{kind_index}].kind_id exceeds {Const.MAX_ID_LENGTH} chars (A018 merged into A003).", path: $"kinds[{kind_index}].kind_id"));
                     else if (!SNAKE_CASE.IsMatch(kind.kind_id))
                         emit(new Issue(rule_id: "A003", severity: Severity.Error,
                             message: $"kinds[{kind_index}].kind_id '{kind.kind_id}' is not snake_case.", path: $"kinds[{kind_index}].kind_id"));
@@ -175,9 +170,9 @@ namespace Animo.Core {
                 if (string.IsNullOrEmpty(persona.agent_id)) {
                     emit(new Issue(rule_id: "A002", severity: Severity.Error, message: $"personas[{persona_index}].agent_id is empty.", path: $"personas[{persona_index}].agent_id"));
                 } else {
-                    if (persona.agent_id.Length > MAX_ID_LEN)
+                    if (persona.agent_id.Length > Const.MAX_ID_LENGTH)
                         emit(new Issue(rule_id: "A002", severity: Severity.Error,
-                            message: $"personas[{persona_index}].agent_id exceeds {MAX_ID_LEN} chars (A018 merged into A002).", path: $"personas[{persona_index}].agent_id"));
+                            message: $"personas[{persona_index}].agent_id exceeds {Const.MAX_ID_LENGTH} chars (A018 merged into A002).", path: $"personas[{persona_index}].agent_id"));
                     else if (!SNAKE_CASE.IsMatch(persona.agent_id))
                         emit(new Issue(rule_id: "A002", severity: Severity.Error,
                             message: $"personas[{persona_index}].agent_id '{persona.agent_id}' is not snake_case.", path: $"personas[{persona_index}].agent_id"));
@@ -437,9 +432,9 @@ namespace Animo.Core {
             // A005: all values in [0, 100]. NaN and Infinity are also errors.
             foreach (var entry in needs.values)
                 if (float.IsNaN(entry.Value) || float.IsInfinity(entry.Value) ||
-                    entry.Value < 0f || entry.Value > 100f)
+                    entry.Value < Const.MIN_NEED || entry.Value > Const.MAX_NEED)
                     emit(new Issue(rule_id: "A005", severity: Severity.Error,
-                        message: $"{path}['{entry.Key}'] = {entry.Value} is outside [0, 100] (or NaN/Infinity).", path: path));
+                        message: $"{path}['{entry.Key}'] = {entry.Value} is outside [{Const.MIN_NEED}, {Const.MAX_NEED}] (or NaN/Infinity).", path: path));
         }
 
         static void validateRates(Rates rates, string path, Action<Issue> emit) {
@@ -457,7 +452,7 @@ namespace Animo.Core {
             // A006: suppression values 0.0 to 1.0. NaN is outside too.
             foreach (var (name, value) in new[] {
                 ("tier2", suppression.tier2), ("tier3", suppression.tier3), ("tier4", suppression.tier4), ("tier5", suppression.tier5) }) {
-                if (!(value >= 0f && value <= 1f))
+                if (value != null && !(value >= Const.MIN_SUPPRESSION && value <= Const.MAX_SUPPRESSION))
                     emit(new Issue(rule_id: "A006", severity: Severity.Error,
                         message: $"{path}.{name} = {value} is outside [0.0, 1.0].", path: $"{path}.{name}"));
             }
@@ -467,7 +462,7 @@ namespace Animo.Core {
             // A012: coefficient in [-1, 1]. NaN/Infinity also invalid.
             for (int i = 0; i < influences.Count; i++) {
                 var coefficient = influences[i].coefficient;
-                if (float.IsNaN(coefficient) || float.IsInfinity(coefficient) || coefficient < -1f || coefficient > 1f)
+                if (float.IsNaN(coefficient) || float.IsInfinity(coefficient) || coefficient < Const.MIN_COEFFICIENT || coefficient > Const.MAX_COEFFICIENT)
                     emit(new Issue(rule_id: "A012", severity: Severity.Error,
                         message: $"{path}[{i}].coefficient = {coefficient} is outside [-1.0, 1.0] (or NaN/Infinity).",
                         path: $"{path}[{i}].coefficient"));
@@ -482,7 +477,7 @@ namespace Animo.Core {
                 if (string.IsNullOrEmpty(act.id))
                     emit(new Issue(rule_id: "A009", severity: Severity.Error, message: $"{action_path}.id is empty.", path: $"{action_path}.id"));
                 // A007: tier 1-5.
-                if (act.tier < 1 || act.tier > 5)
+                if (act.tier < Const.MIN_TIER || act.tier > Const.MAX_TIER)
                     emit(new Issue(rule_id: "A007", severity: Severity.Error,
                         message: $"{action_path}.tier = {act.tier} is outside [1, 5].", path: $"{action_path}.tier"));
                 // A008: exponent 0.1-5.0. Written as "not inside", so NaN is outside too.
@@ -493,21 +488,22 @@ namespace Animo.Core {
                 if (string.IsNullOrEmpty(act.need))
                     emit(new Issue(rule_id: "A022", severity: Severity.Error, message: $"{action_path}.need is required.", path: $"{action_path}.need"));
                 // A024: if need is 'idle', tier should be 5.
-                if (act.need == "idle" && act.tier != 5)
+                if (act.need == "idle" && act.tier != Const.IDLE_TIER)
                     emit(new Issue(rule_id: "A024", severity: Severity.Warning,
                         message: $"{action_path}: action uses 'idle' Need but tier is {act.tier} (should be 5).", path: $"{action_path}.tier"));
             }
         }
 
         static void validateCommitment(Commitment commitment, string path, Action<Issue> emit) {
+            if (commitment.bonus == null) return; // left out: no fault
             // A028: bonus < 0 Error; bonus > 30 Warning; ceiling at 50.
-            if (!(commitment.bonus >= 0f))
+            if (!(commitment.bonus >= Const.MIN_COMMITMENT_BONUS))
                 emit(new Issue(rule_id: "A028", severity: Severity.Error,
                     message: $"{path}.bonus = {commitment.bonus} is negative or not a number (must be ≥ 0).", path: $"{path}.bonus"));
-            else if (commitment.bonus > 50f)
+            else if (commitment.bonus > Const.MAX_COMMITMENT_BONUS)
                 emit(new Issue(rule_id: "A028", severity: Severity.Error,
                     message: $"{path}.bonus = {commitment.bonus} exceeds ceiling of 50.", path: $"{path}.bonus"));
-            else if (commitment.bonus > 30f)
+            else if (commitment.bonus > Const.COMMITMENT_BONUS_WARN_THRESHOLD)
                 emit(new Issue(rule_id: "A028", severity: Severity.Warning,
                     message: $"{path}.bonus = {commitment.bonus} exceeds 30 (lock-in risk).", path: $"{path}.bonus"));
         }
@@ -522,7 +518,7 @@ namespace Animo.Core {
                 var threshold  = binding.thresholds[i];
                 string threshold_path = $"{path}.thresholds[{i}]";
                 // A010: trigger_threshold in (0, 100]. NaN is outside too.
-                if (!(threshold.trigger_threshold > 0f && threshold.trigger_threshold <= 100f))
+                if (!(threshold.trigger_threshold > Const.MIN_NEED && threshold.trigger_threshold <= Const.MAX_NEED))
                     emit(new Issue(rule_id: "A010", severity: Severity.Error,
                         message: $"{threshold_path}.trigger_threshold = {threshold.trigger_threshold} is outside (0, 100].", path: threshold_path));
                 // A023: trigger > reset (if reset provided). A reset of NaN is a fault too; a trigger of NaN is told by A010.
@@ -564,7 +560,7 @@ namespace Animo.Core {
                 if (float.IsNaN(entry.Value.decay_multiplier) || float.IsInfinity(entry.Value.decay_multiplier))
                     emit(new Issue(rule_id: "A005", severity: Severity.Error,
                         message: $"{path}['{entry.Key}'].decay_multiplier = {entry.Value.decay_multiplier} is NaN or Infinity.", path: path));
-                if (entry.Value.tier < 1 || entry.Value.tier > 5)
+                if (entry.Value.tier < Const.MIN_TIER || entry.Value.tier > Const.MAX_TIER)
                     emit(new Issue(rule_id: "A038", severity: Severity.Error,
                         message: $"{path}['{entry.Key}'].tier = {entry.Value.tier} is outside [1, 5].", path: path));
                 else if (Const.NEED_TIER_BY_NAME.TryGetValue(entry.Key, out var expected_tier) &&

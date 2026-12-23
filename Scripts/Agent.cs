@@ -19,7 +19,7 @@ namespace Animo {
     /// reference to `Animo.Agent` would have failed to resolve at compile
     /// time. Q-S83 ships the file with method declarations matching
     /// §11.4.1's signature: Awake (Q-S28+Q-S34+Q-S38+Q-S68), Update
-    /// (Q-S80), OnDestroy (Q-S22). Phase 3 wires up the bodies.
+    /// (Q-S80), OnDestroy (Q-S22).
     ///
     /// The whole file is bracketed in `#if UNITY_5_3_OR_NEWER` so the
     /// headless dotnet test environment (which doesn't have UnityEngine)
@@ -42,8 +42,8 @@ namespace Animo {
     /// collides with a real id), and the OnDestroy early-return keeps
     /// the unload path silent for the expected Awake-failed case.
     ///
-    /// (v0.1.5, Q-S102 + Q-S111 + Q-S112) Phase 3 Awake implementation
-    /// must observe additional cross-references from §11.4.1 spec:
+    /// (v0.1.5, Q-S102 + Q-S111 + Q-S112) Awake holds to these
+    /// additional cross-references from §11.4.1 spec:
     ///   - Q-S102: `_animator?.Play(stateName: _engine.Behavior)` —
     ///     pass the RAW behavior id, NOT the GetExpandedActionTrigger
     ///     output. Animator Controllers use static state names.
@@ -153,18 +153,8 @@ namespace Animo {
         void Update() {
             // (Q-S80) Per-frame engine tick.
             //
-            // (v0.1.5, Q-S115) Phase 3 receives an `ITimeProvider`
-            // (constructor-injected or SerializeField) so this line
-            // becomes `_engine.Live(delta_time: _time_provider.deltaTime);`,
-            // letting `Animo.Tests.MiniUnity.MockTime` drive the
-            // simulator under EditMode. Pre-Q-S115 a hardcoded
-            // `Time.deltaTime` here meant `MockScene.Tick(delta_time)` could
-            // not advance the Agent's simulated time even though
-            // `MockTime.Step(delta_time)` was correctly updating
-            // `MockTime.deltaTime`. The v0.1.5 stub keeps the direct
-            // reference because the Phase 3 implementation contract
-            // hasn't been written yet, but the Phase 3 contract is
-            // recorded here and in spec §11.4.1.
+            // (v0.1.5, Q-S115) An `ITimeProvider` given by SetTimeProvider takes the
+            // place of `Time.deltaTime`, so a test can give the time itself.
             //
             // (v0.1.5, Q-S147) Guard against _engine being null when
             // Update is called before Awake completes or after Awake's

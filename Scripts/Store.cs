@@ -89,7 +89,7 @@ namespace Animo {
         /// (v0.1.5, Q-S148) Returns true if an Agent with the given
         /// `agent_id` is currently registered in this Store.
         ///
-        /// Behaviour contract (Phase 3 implementation):
+        /// Behaviour contract:
         ///   - Returns the presence of the FIRST-registered Agent for
         ///     this `agent_id`. Subsequent duplicate registrations are
         ///     silently no-op'd per §11.2 (Warning + keep first); this

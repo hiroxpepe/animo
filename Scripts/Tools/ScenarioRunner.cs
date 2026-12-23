@@ -83,9 +83,7 @@ namespace Animo.Tools {
     /// returned an empty TraceResult with no diagnostic — worst silent
     /// failure. Q-S136: `System.Math.Round` (fully qualified) — per
     /// Q-S127 pattern: no `using System;` in file header, so all
-    /// BCL Math references use the `System.` prefix to prevent CS0103
-    /// when Phase 3 transcribes the pseudocode. Phase 3 implementation
-    /// respects all four contracts.
+    /// BCL Math references use the `System.` prefix to prevent CS0103.
     /// </summary>
     public sealed class ScenarioRunner {
         ///////////////////////////////////////////////////////////////////////////////////////////////
@@ -102,15 +100,12 @@ namespace Animo.Tools {
         // entry, dead structure. Q-S60 was a spec-narrative decision;
         // Q-S92 materializes the field declaration that should have
         // been added in Q-S82's file creation but was overlooked.
-        // Phase 3 implementer will assign this in Run() before the
-        // main loop begins. Nullable because Run() may be called
+        // Run() assigns this before the main loop begins. Nullable because Run() may be called
         // multiple times (each call re-assigns); between calls the
         // field is null. When v0.2 adds multi-agent Run(), the type
         // changes when the API does (Q-S60 deferred clause), not
-        // before. CS0169 suppressed because Phase 3 will read/write.
-        #pragma warning disable CS0169
+        // before.
         Engine? _engine;
-        #pragma warning restore CS0169
 
         // (v0.1.5, Q-S42 + Q-S99) Run-counter for default agent_id_override
         // generation. Q-S42 declared the spec contract:
@@ -119,17 +114,13 @@ namespace Animo.Tools {
         // so two `Run()` calls from the same template carry distinct
         // ids in trace output. Q-S99 materializes the field declaration
         // — Q-S82's file creation overlooked it (same pattern as Q-S92's
-        // `_engine` omission). Phase 3 increments this in Run() when
+        // `_engine` omission). Run() increments this when
         // building the override; the post-increment ensures the FIRST
         // Run gets `_run_0` (matching standard Unity test naming).
         // Instance field rather than static so different ScenarioRunner
         // instances (different test fixtures, parallel test runs)
         // don't share counters and step on each other's expected ids.
-        // CS0414 suppressed for v0.1.5 stub (initialized but Phase 3
-        // adds the read+post-increment in Run()).
-        #pragma warning disable CS0414
         int _sequence = 0;
-        #pragma warning restore CS0414
 
         ///////////////////////////////////////////////////////////////////////////////////////////////
         // Constructor
@@ -158,7 +149,7 @@ namespace Animo.Tools {
         /// would corrupt Bus payload routing (expanded_action_change
         /// would contain `animo__flee` instead of `animo_goblin_01_flee`)
         /// and make TraceResult.agent_id an empty string — indistinguishable
-        /// from an uninitialized result. Phase 3 Run() entry:
+        /// from an uninitialized result. At the entry of Run():
         ///   if (agent_id_override is string s &amp;&amp; s.Length == 0)
         ///       throw new ArgumentException(
         ///           "agent_id_override must be null or non-empty snake_case string.",

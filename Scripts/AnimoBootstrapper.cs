@@ -16,9 +16,8 @@ namespace Animo {
     /// `Animo.AnimoBootstrapper` would have failed to resolve at compile
     /// time. Q-S97 ships the file with method declarations matching
     /// §11.6.5's signatures: Awake (loads JSON via Animo.JSON.Parse +
-    /// initializes PersonaCache; Q-S76+Q-S29) and OnDestroy (clears
-    /// both PersonaCache and Store; Q-S58+Q-S78). Phase 3 wires up the
-    /// bodies.
+    /// initializes PersonaCache; Q-S76+Q-S29) and clearAtStartOfPlay
+    /// (clears both PersonaCache and Store; Q-S58+Q-S78).
     ///
     /// The whole file is bracketed in `#if UNITY_5_3_OR_NEWER` so the
     /// headless dotnet test environment (which doesn't have UnityEngine)
@@ -30,16 +29,11 @@ namespace Animo {
     /// runs before any Agent's Awake. Wire `_animo_json` to a TextAsset
     /// containing the JSON Root document.
     ///
-    /// (v0.1.5, Q-S118) OnDestroy cleanup is editor-only —
-    /// `if (!Application.isEditor || Application.isPlaying) return;`
-    /// before the Q-S58 cleanup pair runs. Production scene transitions
-    /// must NOT wipe the global `Store` because `DontDestroyOnLoad`
-    /// Agents survive the scene change but their Store registrations
-    /// would not (the bootstrapper attached to the OUTGOING scene's
-    /// GameObject runs OnDestroy as that scene unloads). Q-S58's
-    /// intent was *Editor Fast Play Mode static-state cleanup* — that
-    /// remains correct, but the guard ensures the cleanup is scoped
-    /// to that single use case.
+    /// (Q-S58 + Q-S118) The clean-up runs at the start of a Play, before any
+    /// scene is read. A change of scene must NOT wipe the global `Store`, because
+    /// `DontDestroyOnLoad` Agents live on past it; so there is no OnDestroy here.
+    /// An OnDestroy with the guard `!Application.isEditor || Application.isPlaying`
+    /// was the first plan, but the Editor is still in Play while it leaves Play.
     /// </summary>
     /// <author>h.adachi (STUDIO MeowToon)</author>
     [DefaultExecutionOrder(-1000)]
@@ -66,26 +60,12 @@ namespace Animo {
             AnimoLog.WriteFindings(findings: Animo.PersonaCache.TakeFindings());
         }
 
-        void OnDestroy() {
-            // (v0.1.5, Q-S58 + Q-S78 + Q-S118) Phase 3 cleanup:
-            //   if (!Application.isEditor || Application.isPlaying) return;
-            //   Animo.PersonaCache.ClearForTesting();
-            //   Animo.Store.ResetForTesting();   // type-name form, not Instance.
-            //
-            // Q-S118 editor-only guard: pre-Q-S118 the cleanup ran on
-            // EVERY scene unload — including production scene
-            // transitions. A `DontDestroyOnLoad` companion NPC
-            // surviving the scene change would have its Store entry
-            // wiped by the OUTGOING scene's bootstrapper, leaving
-            // the alive-but-unrouted Agent unable to receive Bus
-            // events. Q-S58's intent was *Editor Fast Play Mode
-            // static-state cleanup* — purely a development concern.
-            // The guard runs cleanup ONLY when isEditor && !isPlaying
-            // (Editor after Stop), skipping production runtime and
-            // any in-Play-mode scene transitions.
-            //
-            // Idempotent + cheap when the guard does fire; safe under
-            // Unity Editor "Enter Play Mode Options (Fast)".
+        // (Q-S58 + Q-S78) With "Reload Domain" off, the Editor keeps static values from
+        // one Play to the next. In a built game this runs once, over nothing.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void clearAtStartOfPlay() {
+            Animo.PersonaCache.ClearForTesting();
+            Animo.Store.ResetForTesting();
         }
     }
 }
