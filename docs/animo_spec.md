@@ -2573,56 +2573,73 @@ The deep copy is heavy. But it runs **only once in `Agent.Awake`**, not in the h
 
 ```text
 animo/
-├─ package.json                      ← 🆕 v0.1.5 (Q-S77) Germio dependency
-├─ Scripts/
-│  ├─ Animo.asmdef                   ← 🆕 v0.1.5 (Q-S77) Germio reference
-│  ├─ AssemblyInfo.cs                ← 🆕 v0.1.5 (Q-S32) InternalsVisibleTo
-│  ├─ Data.cs                        ← all Animo.Model classes (incl. Q-S64 DeepCopy)
-│  ├─ Engine.cs                      ← Animo.Core.Engine (dynamic suppression + Lock + Q-S86 Step3 zero-overhead)
-│  ├─ Composer.cs                    ← Animo.Core.Composer (deep copy, internal; Q-S85 first-occurrence-wins)
-│  ├─ Validator.cs                   ← Animo.Core.Validator (A000-A040; Q-S71 ValidateStage2 + Q-S72 Merge)
-│  ├─ PersonaCache.cs                ← 🆕 v0.1.5 (Q-S29 + Q-S79) per-template Flyweight cache
-│  ├─ Json.cs                        ← 🆕 v0.1.5 (Q-S76) Animo.Json.Parse facade
-│  ├─ Agent.cs                       ← 🆕 v0.1.5 (Q-S83) Unity adapter (Q-S68 IAnimoAgent + Q-S75 _animator + Q-S80 Update + Q-S96 null-safe)
-│  ├─ AnimoBootstrapper.cs           ← 🆕 v0.1.5 (Q-S97) Unity scene bootstrap (DefaultExecutionOrder -1000)
-│  ├─ Store.cs                       ← Animo.Store (singleton; Q-S78 static ResetForTesting + Q-S81 IAnimoAgent Unregister)
-│  ├─ AnimoLog.cs                    ← Animo.AnimoLog (Q-S73 Error)
-│  ├─ Const.cs                       ← Animo.Const (idle and frustration Need)
-│  └─ Tools/                         ← 🆕 v0.1.4 (now under Scripts/ per Q-S82)
-│     ├─ Animo.Tools.asmdef          ← 🆕 v0.1.5 (Q-S82) references Animo
-│     ├─ ScenarioRunner.cs           ← 🆕 v0.1.5 (Q-S82 + Q-S84 whole-number step count)
-│     └─ TraceResult.cs              ← 🆕 v0.1.5 (Q-S82) TraceFrame + TraceResult
-├─ Editor/
-│  └─ Animo.Editor.asmdef
-├─ animo-runner~/                    ← 🆕 .NET CLI project
-│  ├─ Program.cs
-│  └─ animo-runner.csproj
-├─ Schemas/                          ← 🆕 v0.1.5 (Q-S89: schema_version 1.5 + needs_meta property)
-│  └─ animo.schema.json              ← schema_version: 1.3 / 1.4 / 1.5
-├─ examples/
-│  ├─ goblin_scout.json
-│  ├─ tanukichi.json
-│  └─ shiori.json
-├─ docs/
-│  ├─ animo_spec_v0.1.4_EN.md     ← this file (reference)
-│  ├─ animo_spec_v0.1.4_JP.md     ← Japanese version
-│  ├─ design_overview.md
-│  ├─ cascade_rules.md
-│  ├─ validator_rules.md
-│  ├─ binding_protocol.md
-│  └─ llm_cheatsheet.md
-├─ Tests~/
-│  └─ EditModeTests/
-│     ├─ ComposerTests.cs
-│     ├─ EngineTests.cs           ← includes dynamic suppression tests
-│     └─ ValidatorTests.cs
-├─ package.json
+├─ package.json                      ← the Unity package (§17)
 ├─ README.md
 ├─ CHANGELOG.md
-└─ LICENSE
+├─ CLAUDE.md                         ← the rules for an agent that works here
+├─ HANDOFF.md
+├─ ROADMAP.md
+├─ TASKLIST.md
+├─ LICENSE
+├─ Scripts/
+│  ├─ Animo.asmdef                   ← (Q-S77) the Germio reference
+│  ├─ Animo.csproj                   ← the build with no Unity
+│  ├─ AssemblyInfo.cs                ← (Q-S32) InternalsVisibleTo
+│  ├─ Agent.cs                       ← (Q-S83) Unity adapter (Q-S68 IAnimoAgent + Q-S75 _animator + Q-S80 Update + Q-S96 null-safe)
+│  ├─ AnimoBootstrapper.cs           ← (Q-S97) Unity scene bootstrap (DefaultExecutionOrder -1000)
+│  ├─ AnimoLog.cs                    ← Animo.AnimoLog (Q-S73 Error)
+│  ├─ Const.cs                       ← Animo.Const (idle and frustration Need)
+│  ├─ JSON.cs                        ← (Q-S76) Animo.JSON.Parse facade
+│  ├─ PersonaCache.cs                ← (Q-S29 + Q-S79) per-template Flyweight cache
+│  ├─ Store.cs                       ← Animo.Store (singleton; Q-S78 static ResetForTesting + Q-S81 IAnimoAgent Unregister)
+│  ├─ Core/
+│  │  ├─ Composer.cs                 ← Animo.Core.Composer (deep copy, internal; Q-S85 first-occurrence-wins)
+│  │  ├─ Engine.cs                   ← Animo.Core.Engine (dynamic suppression + Lock + Q-S86 Step3 zero-overhead)
+│  │  └─ Validator.cs                ← Animo.Core.Validator (A000-A040; Q-S71 ValidateStage2 + Q-S72 Merge)
+│  ├─ Model/
+│  │  └─ Data.cs                     ← all Animo.Model classes (incl. Q-S64 DeepCopy)
+│  └─ Tools/                         ← (Q-S82) under Scripts/
+│     ├─ Animo.Tools.asmdef          ← (Q-S82) references Animo
+│     ├─ MonitorLoop.cs              ← runs one live agent for the monitor
+│     ├─ MonitorServer.cs            ← sends every agent out on a WebSocket
+│     ├─ MonitorSet.cs               ← holds many live agents at once
+│     ├─ Recording.cs                ← keeps each frame, to look at again
+│     ├─ ScenarioRunner.cs           ← (Q-S82 + Q-S84 whole-number step count)
+│     ├─ StepInReader.cs             ← reads a step-in message from the page
+│     └─ TraceResult.cs              ← (Q-S82) TraceFrame + TraceResult
+├─ Monitor/                          ← the live monitor (`docs/live_monitor_spec.md`)
+│  ├─ Animo.Monitor.csproj
+│  ├─ Program.cs
+│  └─ dashboard.html
+├─ Schemas/
+│  └─ animo.schema.json              ← (Q-S89) schema_version: 1.3 / 1.4 / 1.5
+├─ examples/
+│  ├─ goblin_scout.json
+│  ├─ poc_pair.json
+│  ├─ shiori.json
+│  └─ tanukichi.json
+├─ docs/
+│  ├─ animo_spec.md                  ← this file
+│  ├─ adapter_spec.md
+│  ├─ live_monitor_spec.md
+│  ├─ persona_design_spec.md
+│  ├─ animo_roadmap.md
+│  ├─ animo_development_log.md
+│  ├─ benchmarks_v0.3.0.md
+│  ├─ state_of_animo_v0.3.0.md
+│  ├─ audit/                         ← points to make better, one file for each
+│  └─ standard/                      ← the rules for code and for papers
+├─ tools/                            ← the checks the commit hooks run
+├─ validate_examples.mjs
+├─ project_all_code.ps1
+├─ project_to_zip.ps1
+└─ Tests~/
+   ├─ EditModeTests/                 ← one folder for each part (Composer, Engine, Validator, Tools, and the rest)
+   ├─ MiniUnity/                     ← small stand-ins for Unity (MockBus, MockScene, and the rest)
+   └─ MiniUnity.SelfTests/           ← the tests of those stand-ins
 ```
 
-`animo-runner~/` and `Tests~/` end with `~` so Unity ignores them. They are CLI / test projects only.
+`Tests~/` ends with `~`, so Unity does not read it. `animo-runner~/` (§25.6) is a plan: no such folder is in the repository today.
 
 ---
 
@@ -2680,7 +2697,7 @@ flowchart LR
 
 ## 18. LLM Cheat Sheet
 
-A quick reference for the LLM when editing `animo.json`. Distributed as `docs/llm_cheatsheet.md`.
+A quick reference for the LLM when editing `animo.json`.
 
 ### 18.1 exponent Sense Values
 
